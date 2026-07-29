@@ -2,11 +2,11 @@ import { NavLink } from "react-router-dom";
 
 const Sidebar = () => {
     const navItems = [
-        { label: "Dashboard", path: "/" },
-        { label: "Accounts", path: "/accounts" },
-        { label: "Budget", path: "/budget" },
-        { label: "Goals", path: "/goals" },
-        { label: "Transactions", path: "/transactions" },
+        { label: "Test question and answer 1", path: "/" },
+        { label: "Test question and answer 2", path: "/accounts" },
+        { label: "Test question and answer 3", path: "/budget" },
+        { label: "Test question and answer 4", path: "/goals" },
+        { label: "Test question and answer 5", path: "/transactions" },
     ];
 
     return (
