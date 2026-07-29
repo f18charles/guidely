@@ -10,7 +10,7 @@ const Sidebar = () => {
     ];
 
     return (
-        <aside className="w-80 bg-gradient-to-b from-emerald-50 to-emerald-100 shadow-lg">
+        <aside className="w-80 bg-gradient-to-b from-orange-50 to-orange-100 shadow-lg">
             <nav className="p-4 space-y-1">
                 {navItems.map((item) => {
                     return (
@@ -21,12 +21,12 @@ const Sidebar = () => {
                                 flex items-center gap-3 py-3 rounded-xl text-sm font-medium
                                 transition-all duration-200
                                 ${isActive 
-                                    ? "bg-emerald-700/50 text-grey-700 shadow-lg shadow-emerald-900/30 border border-emerald-600/50" 
-                                    : "text-gray-700/70 hover:text-gray-800 hover:bg-emerald-800/50 hover:border hover:border-emerald-700/30"
+                                    ? "bg-orange-700/50 text-gray-900 shadow-lg shadow-orange-900/30 border border-orange-600/50" 
+                                    : "text-gray-700/70 hover:text-gray-800 hover:bg-orange-800/50 hover:border hover:border-emerald-700/30"
                                 }
                             `}
                         >
-                            <span className={`w-1.5 h-1.5 rounded-full ${({ isActive }) => isActive ? 'bg-emerald-400' : 'bg-emerald-600'}`}></span>
+                            <span className={`w-1.5 h-1.5 rounded-full ${({ isActive }) => isActive ? 'bg-orange-400' : 'bg-orange-600'}`}></span>
                             {item.label}
                         </NavLink>
                     );
