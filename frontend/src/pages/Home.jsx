@@ -4,7 +4,7 @@ import QuestionBar from "../components/QandA/QuestionBar"
 const Home = () => {
     return (
         <div className="flex flex-col h-full min-h-0">
-            <div className="flex-1 min-h-0 overflow-y-auto">
+            <div className="flex-1 min-h-0 overflow-y-auto scrollbar-thin scrollbar-track-none scrollbar-thumb-gray-300 hover:scrollbar-thumb-gray-300">
                 <AnswerScreen />
             </div>
 

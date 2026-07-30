@@ -10,7 +10,7 @@ const Sidebar = () => {
     ];
 
     return (
-        <aside className="w-80 bg-gradient-to-b from-orange-50 to-orange-100 shadow-lg">
+        <aside className="flex flex-col h-full min-h-0 w-80 bg-gradient-to-b from-orange-50 to-orange-500/10 shadow-lg">
             <nav className="p-4 space-y-1">
                 {navItems.map((item) => {
                     return (
@@ -32,6 +32,7 @@ const Sidebar = () => {
                     );
                 })}
             </nav>
+            <NavLink className={`mt-auto shrink-0 pt2 bt-1 bg-orange-600/30 text-gray-900 shadow-lg shadow-orange-900/30 border border-orange-600/50 p-2 mx-3 mb-2 rounded-lg`} to="admin" >Admin</NavLink>
         </aside>
     );
 };
