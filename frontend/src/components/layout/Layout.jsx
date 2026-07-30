@@ -8,8 +8,8 @@ const Layout = () => {
             <Header />
             <div className="flex flex-1 overflow-hidden">
                 <Sidebar />
-                <main className="flex-1 overflow-y-auto p-4 bg-orange-100 to-white">
-                    <div className="max-w-7xl mx-auto">
+                <main className="flex-1 overflow-y-auto pt-4 px-4 bg-orange-100 to-white">
+                    <div className="max-w-7xl mx-auto h-full">
                         <Outlet />
                     </div>
                 </main>

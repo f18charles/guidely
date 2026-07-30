@@ -2,15 +2,6 @@ import { useRef } from "react";
 import { MdSearch } from "react-icons/md";
 
 const QuestionBar = () => {
-//     import React, { useRef } from 'react';
-
-// export default function AutoExpandingTextarea() {
-//   
-
-//   return (
-//     
-//   );
-// }
     const questionAreaRef = useRef(null);
 
     const handleInput = () => {
@@ -24,6 +15,7 @@ const QuestionBar = () => {
     };
 
     return (
+        <div className="w-full bg-orange-100 pb-5 pt-3">
             <form action="" className="w-full">
                 <div className="flex border-2 rounded-2xl items-end bg-orange-50 border-orange-700 p-2 w-full">
                     <textarea
@@ -38,6 +30,7 @@ const QuestionBar = () => {
                     </button>
                 </div>                
             </form>
+        </div>
     )
 }
 
