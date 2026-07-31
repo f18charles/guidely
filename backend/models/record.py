@@ -32,6 +32,12 @@ class Source(BaseModel):
     snippet: Optional[str] = None
     score: Optional[float] = None
 
+class QueryResponse(BaseModel):
+    query_id: str
+    answer: str
+    sources: List[Source]
+    latency_ms: int
+
 
 # error response
 class ErrorResponse(BaseModel):
