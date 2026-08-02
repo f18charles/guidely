@@ -21,53 +21,29 @@ async def health():
     return {"status": "ok"}
 
 
-@app.post("/upload", response_model=models.Document)
-async def upload_document(file: UploadFile = File(...)):
-    if not file.filename:
-        raise HTTPException(400, "No filename provided")
+# @app.get("/list-docs")
+# def list_documents():
+#     pass 
 
-    doc_id = str(uuid4())
-    path = UPLOAD_DIR / file.filename
+# @app.delete("/delete/{id}")
+# def delete_document():
+#     pass
 
-    async with aiofiles.open(path, "wb") as buffer:
-        while chunk := await file.read(1024 * 1024):
-            await buffer.write(chunk)
+# @app.patch("/patch-doc/{id}")
+# def patch_document():
+#     pass
 
-    # TODO: if a doc with this id already exists in your index,
-    # delete its old chunks/embeddings before re-indexing —
-    # otherwise you'll get duplicate/stale search hits.
-    
-    return models.Document(
-        id=doc_id,
-        doc_name=file.filename,
-        status=models.DocStatus.pending,
-        chunks=0,
-        updated_at=datetime.now(timezone.utc),
-    )
+# @app.put("/update-doc/{id}")
+# def replace_document():
+#     pass
 
-@app.get("/list-docs")
-def list_documents():
-    pass 
+# @app.post("/reindex")
+# def reindex_docs():
+#     pass
 
-@app.delete("/delete/{id}")
-def delete_document():
-    pass
-
-@app.patch("/patch-doc/{id}")
-def patch_document():
-    pass
-
-@app.put("/update-doc/{id}")
-def replace_document():
-    pass
-
-@app.post("/reindex")
-def reindex_docs():
-    pass
-
-@app.post("/ask")
-async def ask_question():
-    pass
+# @app.post("/ask")
+# async def ask_question():
+#     pass
 
 @app.get("/metrics")
 def metrics():
