@@ -5,6 +5,8 @@ from fastapi import APIRouter, File, HTTPException, UploadFile
 import models.record as m
 import storage.files as s
 import services.extraction as e
+import services.chunks as c
+import services.embedding as em
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
@@ -16,8 +18,8 @@ async def upload_document(file: UploadFile = File(...)):
     path = await s.save_upload(file)                    # storage/files.py
 
     text = e.extract_text(path)                          # services/extraction.py
-    chunks = chunk_text(text)                           # services/chunking.py
-    vectors = await embed_chunks(chunks)                 # services/embeddings.py
+    chunks = c.chunk_text(text)                           # services/chunking.py
+    vectors = await em.embed_chunks(chunks)                 # services/embeddings.py
 
     vector_store.delete(doc_id)                          # purge old version
     vector_store.upsert(doc_id, chunks, vectors)

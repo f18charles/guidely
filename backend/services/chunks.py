@@ -23,7 +23,7 @@ def chunk_text(text: str, chunk_size: Optional[int]=None, overlap: Optional[int]
     chunks = []
     start = 0
     while start < len(tokens):
-        end = nim(start + chunk_size, len(tokens))
+        end = min(start + chunk_size, len(tokens))
         chunks.append(encoding.decode(tokens[start:end]))
         if end == len(tokens):
             break
