@@ -50,7 +50,7 @@ class VectorStore:
         if ids:
             self.index.delete(ids=ids)
 
-    def search(self, query_vector: List[float], top_k: int = 5) -> List[Dict[str, Any]]:
+    def search(self, query_text: List[float], top_k: int = 5) -> List[Dict[str, Any]]:
         response = self.index.search(
         namespace=settings.pinecone_namespace,
         query={
