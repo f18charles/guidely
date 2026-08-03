@@ -1,9 +1,11 @@
 from typing import Dict, List
 from openai import AsyncOpenAI
-import os
 from config import settings
 
-client = AsyncOpenAI(api_key=os.environ.get("YOUR_OPENAI_API_KEY"))
+client = AsyncOpenAI(
+    api_key=settings.openrouter_api_key,
+    base_url=settings.openrouter_base_url,
+)
 
 SYSTEM_PROMPT = (
     """
@@ -14,7 +16,8 @@ SYSTEM_PROMPT = (
     """
 )
 
-async def generate_answer(question, matches: List[Dict]) -> str:
+
+async def generate_answer(question: str, matches: List[Dict]) -> str:
     if not matches:
         return "Sorry, couldn't find relevant information"
     

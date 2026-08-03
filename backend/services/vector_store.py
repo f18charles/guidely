@@ -1,28 +1,28 @@
 import time
 from typing import Any, Dict, List
 from pinecone import Pinecone, ServerlessSpec
-import os
+from config import settings
 
 
 class VectorStore:
     def __init__(self):
-        self._pc = Pinecone(api_key=os.environ.get("PINECONE_API_KEY"))
+        self.pc = Pinecone(api_key=settings.pinecone_api_key)
         self._ensure_index()
-        self.index = self._pc.index(name=os.environ.get("PINECONE_INDEX_NAME"))
+        self.index = self.pc.index(name=settings.pinecone_index_name)
 
     def _ensure_index(self):
-        existing = [idx.name for idx in self._pc.list_indexes()]
-        if os.environ.get("PINECONE_INDEX_NAME") not in existing:
+        existing = [idx.name for idx in self.pc.list_indexes()]
+        if settings.pinecone_index_name not in existing:
             return
         
-        self._pc.create_index(
-            name=os.environ.get("PINECONE_INDEX_NAME"),
-            dimension=1536,
+        self.pc.create_index(
+            name=settings.pinecone_index_name,
+            dimension=settings.embedding_dim,
             metric="cosine",
-            spec=ServerlessSpec(cloud="aws", region="us-east-1")
+            spec=ServerlessSpec(cloud=settings.pinecone_cloud, region=settings.pinecone_region)
         )
 
-        while not self._pc.describe_index(os.environ.get("PINECONE_INDEX_NAME")).status["ready"]:
+        while not self.pc.describe_index(settings.pinecone_index_name).status["ready"]:
             time.sleep(1)
 
     def upsert(self, doc_id: str, doc_name: str, chunks: List[str], vectors: List[List[float]]):
