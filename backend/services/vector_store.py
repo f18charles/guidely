@@ -25,7 +25,7 @@ class VectorStore:
         while not self.pc.describe_index(settings.pinecone_index_name).status["ready"]:
             time.sleep(1)
 
-    def upsert(self, doc_id: str, doc_name: str, chunks: List[str], vectors: List[List[float]]):
+    def upsert(self, doc_id: str, doc_name: str, chunks: List[str]):
         records = [
             {
                 "_id": f"{doc_id}#{i}", 
