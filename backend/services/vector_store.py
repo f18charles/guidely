@@ -15,11 +15,11 @@ class VectorStore:
         if settings.pinecone_index_name not in existing:
             return
         
-        self.pc.create_index(
+        self.pc.create_index_for_model(
             name=settings.pinecone_index_name,
-            dimension=settings.embedding_dim,
-            metric="cosine",
-            spec=ServerlessSpec(cloud=settings.pinecone_cloud, region=settings.pinecone_region)
+            cloud=settings.pinecone_cloud,
+            region=settings.pinecone_region,
+            embed={"model": settings.pinecone_embed_model, "field_map": {"text": "text"}},
         )
 
         while not self.pc.describe_index(settings.pinecone_index_name).status["ready"]:
@@ -28,16 +28,19 @@ class VectorStore:
     def upsert(self, doc_id: str, doc_name: str, chunks: List[str], vectors: List[List[float]]):
         records = [
             {
-                "id": f"{doc_id}#{i}",
-                "values": vector,
-                "metadata": {"doc_id":doc_id, "doc_name": doc_name, "text":chunk},
+                "_id": f"{doc_id}#{i}", 
+                "text": chunk, 
+                "doc_id": doc_id, 
+                "doc_name": doc_name
             }
-            for i, (chunk, vector) in enumerate(zip(chunks, vectors))
+            for i, chunk in enumerate(chunks)
         ]
-        # upsert 100/call
-        for i in range(0, len(records), 100):
-            self.index.upsert(vectors=records[i:i+100])
-
+        # Integrated-embedding upserts are capped at 96 records/call.
+        for i in range(0, len(records), 96):
+            self.index.upsert_records(
+                namespace=settings.pinecone_namespace, records=records[i : i + 96]
+            )
+        
     def delete(self, doc_id:str):
         #remove every chunk belonging to a document when the document is removed
         ids: List[str] = []
