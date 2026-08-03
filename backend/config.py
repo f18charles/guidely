@@ -7,7 +7,24 @@ class Settings(BaseSettings):
 
     chat_model: str = "meta-llama/llama-3.1-8b-instruct:free"
 
+    upload_dir: Path = Path["data/uploads"]
+
+    #embedding
+    embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+    embedding_dim: int = 384
+
+    #pinecone vector storage
+    pinecone_api_key: str = ""
+    pinecone_index_name: str = "guidely"
+    pinecone_cloud: str = "aws"
+    pinecone_region: str = "us-east-1"
+
+    chunk_size_tokens: int = 700
+    chunk_overlap_tokens: int = 100
+    default_top_k: int = 5
+
     class Config:
         env_file = ".env"
 
 settings = Settings()
+settings.upload_dir.mkdir(parents=True, exist_ok=True)
