@@ -24,7 +24,7 @@ class Settings(BaseSettings):
     default_top_k: int = 5
 
     class Config:
-        env_file = ".env"
+        env_file = "../.env"
 
 settings = Settings()
 settings.upload_dir.mkdir(parents=True, exist_ok=True)

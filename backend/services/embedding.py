@@ -13,7 +13,7 @@ def get_model() -> SentenceTransformer:
         model = SentenceTransformer(settings.embedding_model)
     return model
 
-cache = dict[str, List[float]] = {}
+cache: dict[str, List[float]] = {}
 
 def _hash(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
