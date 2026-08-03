@@ -13,31 +13,35 @@ class VectorStore:
     def _ensure_index(self):
         existing = [idx.name for idx in self.pc.list_indexes()]
         if settings.pinecone_index_name not in existing:
-            return
-        
-        self.pc.create_index(
-            name=settings.pinecone_index_name,
-            dimension=settings.embedding_dim,
-            metric="cosine",
-            spec=ServerlessSpec(cloud=settings.pinecone_cloud, region=settings.pinecone_region)
-        )
-
+            self.pc.create_index_for_model(
+                name=settings.pinecone_index_name,
+                cloud=settings.pinecone_cloud,
+                region=settings.pinecone_region,
+                embed={"model": settings.pinecone_embed_model, "field_map": {"text": "text"}},
+            )
         while not self.pc.describe_index(settings.pinecone_index_name).status["ready"]:
             time.sleep(1)
 
-    def upsert(self, doc_id: str, doc_name: str, chunks: List[str], vectors: List[List[float]]):
+        return
+
+        
+
+    def upsert(self, doc_id: str, doc_name: str, chunks: List[str]):
         records = [
             {
-                "id": f"{doc_id}#{i}",
-                "values": vector,
-                "metadata": {"doc_id":doc_id, "doc_name": doc_name, "text":chunk},
+                "_id": f"{doc_id}#{i}", 
+                "text": chunk, 
+                "doc_id": doc_id, 
+                "doc_name": doc_name
             }
-            for i, (chunk, vector) in enumerate(zip(chunks, vectors))
+            for i, chunk in enumerate(chunks)
         ]
-        # upsert 100/call
-        for i in range(0, len(records), 100):
-            self.index.upsert(vectors=records[i:i+100])
-
+        # Integrated-embedding upserts are capped at 96 records/call.
+        for i in range(0, len(records), 96):
+            self.index.upsert_records(
+                namespace=settings.pinecone_namespace, records=records[i : i + 96]
+            )
+        
     def delete(self, doc_id:str):
         #remove every chunk belonging to a document when the document is removed
         ids: List[str] = []
@@ -46,16 +50,22 @@ class VectorStore:
         if ids:
             self.index.delete(ids=ids)
 
-    def search(self, query_vector: List[float], top_k: int = 5) -> List[Dict[str, Any]]:
-        response = self.index.query(vector=query_vector, top_k=top_k, include_metadata=True)
+    def search(self, query_text: List[float], top_k: int = 5) -> List[Dict[str, Any]]:
+        response = self.index.search(
+        namespace=settings.pinecone_namespace,
+        query={
+                "inputs": {"text": query_text},
+                "top_k": top_k,
+            },
+        )
         return [
             {
-                "doc_id": m["metadata"]["doc_id"],
-                "doc_name": m["metadata"]["doc_name"],
-                "text": m["metadata"]["text"],
-                "score": m["score"],
+                "doc_id": hit["fields"]["doc_id"],
+                "doc_name": hit["fields"]["doc_name"],
+                "text": hit["fields"]["text"],
+                "score": hit["_score"],
             }
-            for m in response["matches"]
+            for hit in response["result"]["hits"]
         ]
 
     def count(self) -> int:
