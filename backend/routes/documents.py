@@ -2,26 +2,26 @@ from datetime import datetime, timezone
 
 from fastapi import APIRouter, File, HTTPException, UploadFile
 
-import models.record as m
-import storage.files as s
-import services.extraction as e
-import services.chunks as c
-import services.embedding as em
-import services.vector_store as vector_store
+from models.record import *
+from storage.files import doc_id_for, delete_file, save_upload
+from services.extraction import extract_text
+from services.chunks import chunk_text
+from services.embedding import embed_chunks
+from services.vector_store import vector_store
 import models
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
-_registry: dict[str, m.Document] = {}
+_registry: dict[str, Document] = {}
 
-@router.post("/upload", response_model=m.Document)
+@router.post("/upload", response_model=Document)
 async def upload_document(file: UploadFile = File(...)):
-    doc_id = s.doc_id_for(file.filename)
-    path = await s.save_upload(file)                    # storage/files.py
+    doc_id = doc_id_for(file.filename)
+    path = await save_upload(file)                    # storage/files.py
 
-    text = e.extract_text(path)                          # services/extraction.py
-    chunks = c.chunk_text(text)                           # services/chunking.py
-    vectors = await em.embed_chunks(chunks)                 # services/embeddings.py
+    text = extract_text(path)                          # services/extraction.py
+    chunks = chunk_text(text)                           # services/chunking.py
+    vectors = await embed_chunks(chunks)                 # services/embeddings.py
 
     vector_store.delete(doc_id)                          # remove old version
     vector_store.upsert(doc_id, chunks, vectors)
@@ -34,7 +34,7 @@ async def upload_document(file: UploadFile = File(...)):
         updated_at=datetime.now(timezone.utc),
     )
 
-@router.get("", response_model=list[m.Document])
+@router.get("", response_model=list[Document])
 async def list_documents():
     return list(_registry.values())
 
