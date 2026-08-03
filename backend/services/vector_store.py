@@ -13,17 +13,18 @@ class VectorStore:
     def _ensure_index(self):
         existing = [idx.name for idx in self.pc.list_indexes()]
         if settings.pinecone_index_name not in existing:
-            return
-        
-        self.pc.create_index_for_model(
-            name=settings.pinecone_index_name,
-            cloud=settings.pinecone_cloud,
-            region=settings.pinecone_region,
-            embed={"model": settings.pinecone_embed_model, "field_map": {"text": "text"}},
-        )
-
+            self.pc.create_index_for_model(
+                name=settings.pinecone_index_name,
+                cloud=settings.pinecone_cloud,
+                region=settings.pinecone_region,
+                embed={"model": settings.pinecone_embed_model, "field_map": {"text": "text"}},
+            )
         while not self.pc.describe_index(settings.pinecone_index_name).status["ready"]:
             time.sleep(1)
+
+        return
+
+        
 
     def upsert(self, doc_id: str, doc_name: str, chunks: List[str]):
         records = [
