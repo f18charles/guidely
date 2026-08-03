@@ -3,7 +3,6 @@ from uuid import uuid4
 from fastapi import APIRouter, HTTPException
 import models.record as m
 from services.answer import generate_answer
-from services.embedding import embed_query
 from services.vector_store import vector_store as vs
 
 router = APIRouter(prefix="/search", tags=["search"])
