@@ -51,15 +51,21 @@ class VectorStore:
             self.index.delete(ids=ids)
 
     def search(self, query_vector: List[float], top_k: int = 5) -> List[Dict[str, Any]]:
-        response = self.index.query(vector=query_vector, top_k=top_k, include_metadata=True)
+        response = self.index.search(
+        namespace=settings.pinecone_namespace,
+        query={
+                "inputs": {"text": query_text},
+                "top_k": top_k,
+            },
+        )
         return [
             {
-                "doc_id": m["metadata"]["doc_id"],
-                "doc_name": m["metadata"]["doc_name"],
-                "text": m["metadata"]["text"],
-                "score": m["score"],
+                "doc_id": hit["fields"]["doc_id"],
+                "doc_name": hit["fields"]["doc_name"],
+                "text": hit["fields"]["text"],
+                "score": hit["_score"],
             }
-            for m in response["matches"]
+            for hit in response["result"]["hits"]
         ]
 
     def count(self) -> int:

@@ -58,5 +58,5 @@ async def delete_document(doc_id:str):
     if not document:
         raise HTTPException(404, "doc not found")
     vector_store.delete(doc_id)
-    delete_document(document.doc_name)
+    delete_file(document.doc_name)
     return {"deleted": doc_id}
