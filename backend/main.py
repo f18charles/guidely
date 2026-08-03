@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from routes import documents, search
+from services.vector_store import vector_store
 
 app = FastAPI()
 
@@ -19,5 +20,9 @@ async def health():
     return {"status": "ok"}
 
 @app.get("/metrics")
-def metrics():
-    pass
+async def metrics():
+    doc_count = len({m["doc_id"] for m in  vector_store.id_map})
+    return {
+        "docs": doc_count,
+        "chunks": len(vector_store.id_map),
+    }
