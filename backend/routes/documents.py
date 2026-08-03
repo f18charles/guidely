@@ -7,6 +7,8 @@ import storage.files as s
 import services.extraction as e
 import services.chunks as c
 import services.embedding as em
+import services.vector_store as vector_store
+import models
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
@@ -21,7 +23,7 @@ async def upload_document(file: UploadFile = File(...)):
     chunks = c.chunk_text(text)                           # services/chunking.py
     vectors = await em.embed_chunks(chunks)                 # services/embeddings.py
 
-    vector_store.delete(doc_id)                          # purge old version
+    vector_store.delete(doc_id)                          # remove old version
     vector_store.upsert(doc_id, chunks, vectors)
 
     return models.Document(
@@ -31,3 +33,23 @@ async def upload_document(file: UploadFile = File(...)):
         chunks=len(chunks),
         updated_at=datetime.now(timezone.utc),
     )
+
+@router.get("", response_model=list[m.Document])
+async def list_documents():
+    return list(_registry.values())
+
+@router.get("/{doc_id}/chunks")
+async def get_document_chunks(doc_id: str):
+    if doc_id not in _registry:
+        raise HTTPException(404, 'Doc not found')
+    chunks = [m for m in vector_store.id_map if m["doc_id"] == doc_id]
+    return chunks
+
+@router.delete("/{doc_id}")
+async def delete_document(doc_id:str):
+    document = _registry.pop(doc_id, None)
+    if not document:
+        raise HTTPException(404, "doc not found")
+    vector_store.delete(doc_id)
+    delete_document(document.doc_name)
+    return {"deleted": doc_id}
