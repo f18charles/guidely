@@ -2,6 +2,7 @@ import hashlib
 from pathlib import Path
 import aiofiles
 from fastapi import UploadFile
+from config import settings
 
 def doc_id_for(filename: str) -> str:
     """
@@ -14,7 +15,7 @@ async def save_upload(file: UploadFile) -> Path:
     """
     save uploaded file and overwrite if it already exists
     """
-    path = Path(f"./data/sample-docs/{file.filename}")
+    path = settings.upload_dir / file.filename
     async with aiofiles.open(path, "wb") as buffer:
         while chunk := await file.read(1024 * 1024):
             await buffer.write(chunk)

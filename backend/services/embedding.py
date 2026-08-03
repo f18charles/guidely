@@ -1,10 +1,19 @@
 import hashlib
 from typing import List, Tuple
-from openai import AsyncOpenAI
-import os
+import asyncio
+from sentence_transformers import SentenceTransformer
+from config import settings
 
-_client = AsyncOpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
-_cache = dict[str, List[float]] = {}
+
+model: SentenceTransformer | None = None
+
+def get_model() -> SentenceTransformer:
+    global model
+    if model is None:
+        model = SentenceTransformer(settings.embedding_model)
+    return model
+
+cache = dict[str, List[float]] = {}
 
 def _hash(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
@@ -16,20 +25,22 @@ async def embed_chunks(chunks: List[str]) -> Tuple[List[List[float]], int, int]:
 
     for i, chunk in enumerate(chunks):
         key = _hash(chunk)
-        if key in _cache:
-            vectors[i] = _cache[key]
+        if key in cache:
+            vectors[i] = cache[key]
             hits += 1
         else:
             to_fetch.append((i, chunk, key))
 
     if to_fetch:
-        response = await _client.embeddings.create(
-            model="text-embedding-3-large",
-            input=[c for _, c, _ in to_fetch]
-        )
-        for (i, _, key), item in zip(to_fetch, response.data):
-            _cache[key] = item.embedding
-            vectors[i] = item.embedding
+        model=get_model(),
+        texts = [c for _, c, _ in to_fetch]
+        embeddings = await asyncio.to_thread(
+            model.encode, texts, convert_to_numpy=True, normalize_embeddings=True
+        )        
+        for (i, _, key), vector in zip(to_fetch, embeddings):
+            vec = vector.tolist()
+            cache[key] = vec
+            vectors[i] = vec
 
     return vectors, hits, len(to_fetch)
 

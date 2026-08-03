@@ -7,7 +7,7 @@ class Settings(BaseSettings):
 
     chat_model: str = "meta-llama/llama-3.1-8b-instruct:free"
 
-    upload_dir: Path = Path["data/uploads"]
+    upload_dir: Path = Path("data/uploads")
 
     #embedding
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
