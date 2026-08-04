@@ -1,20 +1,22 @@
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, File, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from sqlalchemy.orm import Session
 
-from models.record import *
-from storage.files import doc_id_for, delete_file, save_upload
-from services.extraction import extract_text, UnsupportedFileType
+import db_models
+from config import settings
+from db import get_db
+from models.record import Document, DocStatus
 from services.chunks import chunk_text
+from services.extraction import UnsupportedFileType, extract_text
 from services.vector_store import vector_store
-import models
+from storage.files import delete_file, doc_id_for, save_upload
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
-_registry: dict[str, Document] = {}
 
 @router.post("/upload", response_model=Document)
-async def upload_document(file: UploadFile = File(...)):
+async def upload_document(file: UploadFile = File(...), db: Session = Depends(get_db)):
     if not file.filename:
         raise HTTPException(400, "No file detected")
     
@@ -25,38 +27,63 @@ async def upload_document(file: UploadFile = File(...)):
         text = extract_text(path)    
     except UnsupportedFileType as e:
         raise HTTPException(400, str(e))
+    
+    if not text.strip():
+        raise HTTPException(422, f"No extractable text found in '{file.filename}'")
                         
     chunks = chunk_text(text)              
 
     vector_store.delete(doc_id)                          # remove old version
     vector_store.upsert(doc_id, file.filename, chunks)
 
-    document = models.Document(
+    row = db.get(db_models.Document, doc_id)
+    if row is None:
+        row = db_models.Document(doc_id = doc_id)
+        db.add(row)
+    row.doc_name = file.filename
+    row.status = DocStatus.indexed.value
+    row.chunks = len(chunks)
+    row.location = str(path)
+    row.updated_at = datetime.now(timezone.utc)
+
+    return Document(
         id=doc_id,
         doc_name=file.filename,
-        status=models.DocStatus.indexed,
+        status=DocStatus.indexed,
         chunks=len(chunks),
         updated_at=datetime.now(timezone.utc),
     )
-    _registry[doc_id] = document
-    return document
 
 @router.get("", response_model=list[Document])
-async def list_documents():
-    return list(_registry.values())
+async def list_documents(db: Session = Depends(get_db)):
+    rows = db.query(db_models.Document).all()
+    return [
+        Document(
+            id=r.id,
+            doc_name=r.doc_name,
+            status=r.status,
+            chunks=r.chunks,
+            updated_at=r.updated_at,
+        )
+        for r in rows
+    ]
 
 @router.get("/{doc_id}/chunks")
-async def get_document_chunks(doc_id: str):
-    if doc_id not in _registry:
+async def get_document_chunks(doc_id: str, db: Session = Depends(get_db)):
+    if db.get(db_models.Document, doc_id) is None:
         raise HTTPException(404, 'Doc not found')
     chunks = [m for m in vector_store.id_map if m["doc_id"] == doc_id]
-    return chunks
+    return {"doc_id": doc_id, "chunk_count":len(chunks), "chunks":chunks}
 
 @router.delete("/{doc_id}")
-async def delete_document(doc_id:str):
-    document = _registry.pop(doc_id, None)
-    if not document:
-        raise HTTPException(404, "doc not found")
+async def delete_document(doc_id:str, db: Session = Depends(get_db)):
+    row = db.get(db_models.Document, doc_id)
+    if row is None:
+        raise HTTPException(404, "Doc not found")
+    
     vector_store.delete(doc_id)
-    delete_file(document.doc_name)
+    delete_file(settings.upload_dir / row.doc_name)
+
+    db.delete()
+    db.commit()
     return {"deleted": doc_id}

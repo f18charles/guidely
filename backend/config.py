@@ -24,6 +24,9 @@ class Settings(BaseSettings):
     chunk_overlap_tokens: int = 100
     default_top_k: int = 5
 
+    database_url: str = "sqlite:///./guidely.db"
+
+
     class Config:
         env_file = "../.env"
 

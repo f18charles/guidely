@@ -2,8 +2,11 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from routes import documents, search
 from services.vector_store import vector_store
+from db import init_db
 
 app = FastAPI()
+
+init_db()
 
 app.add_middleware(
     CORSMiddleware,
