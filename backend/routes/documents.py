@@ -61,7 +61,7 @@ async def list_documents(db: Session = Depends(get_db)):
     rows = db.query(db_models.Document).all()
     return [
         Document(
-            id=r.id,
+            id=r.doc_id,
             doc_name=r.doc_name,
             status=r.status,
             chunks=r.chunks,
