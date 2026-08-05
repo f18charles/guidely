@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     pinecone_index_name: str = "guidely"
     pinecone_cloud: str = "aws"
     pinecone_region: str = "us-east-1"
+    pinecone_namespace: str = "__default__"
     pinecone_embed_model: str = "llama-text-embed-v2"
 
     chunk_size_tokens: int = 700
