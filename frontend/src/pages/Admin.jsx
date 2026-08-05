@@ -1,5 +1,5 @@
 // pages/Admin.jsx
-import { useState, useCallback } from "react"
+import { useState, useCallback, useEffect } from "react"
 import Header from "../components/layout/Header"
 import DocumentUploader from "../components/Admin/DocumentUploader"
 import DocumentList from "../components/Admin/DocumentList"
@@ -7,16 +7,37 @@ import ReindexPanel from "../components/Admin/ReindexPanel"
 import StatusBanner from "../components/Admin/StatusBanner"
 import DocumentEditor from "../components/Admin/DocumentEditor"
 
+// documents { id, name, status, chunks, updated_at},
+
 const Admin = () => {
-    const [documents, setDocuments] = useState([
-        { id: "1", name: "policy.txt", chunks: 24, status: "indexed", updatedAt: "2025-07-12", content: "Employees are entitled to 20 days of paid leave per year..." },
-        { id: "2", name: "faq.txt", chunks: 12, status: "indexed", updatedAt: "2025-07-10", content: "Q: How do I reset my password?\nA: Go to Settings > Security..." },
-        { id: "3", name: "guide.txt", chunks: 31, status: "pending", updatedAt: "2025-07-14", content: "This guide walks through onboarding steps for new hires..." },
-    ]);
+    const [documents, setDocuments] = useState([]);
     const [status, setStatus] = useState(null); // { type: 'success' | 'error', message: string }
     const [editingDocId, setEditingDocId] = useState(null);
 
+    useEffect(()=>{
+        async function fetchDocs(){
+            const res = await fetch("http://localhost:8000/documents")
+            if (res.ok){
+                const docs = await res.body
+                console.log(res)
+                setDocuments(docs)
+            }
+        }
+        fetchDocs()
+    }, [])
+
+    useEffect(()=>{
+        console.log("without []")
+    })
+
+    useEffect(()=>{
+        console.log("with [document]")
+        console.log(document)
+    },[document])
+
     const editingDoc = documents.find((d) => d.id === editingDocId) || null;
+
+    
 
     const handleUpload = useCallback((files) => {
         const newDocs = files.map((file, i) => ({
