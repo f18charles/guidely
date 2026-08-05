@@ -18,39 +18,24 @@ const Admin = () => {
         async function fetchDocs(){
             const res = await fetch("http://localhost:8000/documents")
             if (res.ok){
-                const docs = await res.body
-                console.log(res)
+                const docs = await res.json()
                 setDocuments(docs)
+                console.log(docs)
             }
         }
         fetchDocs()
     }, [])
 
     useEffect(()=>{
-        console.log("without []")
-    })
-
-    useEffect(()=>{
-        console.log("with [document]")
-        console.log(document)
     },[document])
 
     const editingDoc = documents.find((d) => d.id === editingDocId) || null;
 
     
 
-    const handleUpload = useCallback((files) => {
-        const newDocs = files.map((file, i) => ({
-            id: `${Date.now()}-${i}`,
-            name: file.name,
-            chunks: 0,
-            status: "pending",
-            updatedAt: new Date().toISOString().slice(0, 10),
-            content: "", // populated once backend parses the file
-        }));
-        setDocuments((prev) => [...newDocs, ...prev]);
-        setStatus({ type: "success", message: `${files.length} document${files.length > 1 ? "s" : ""} uploaded. Re-index to make them searchable.` });
-    }, []);
+    const handleUpload = async (payload) => {
+
+    }
 
     const handleDelete = useCallback((id) => {
         setDocuments((prev) => prev.filter((doc) => doc.id !== id));
