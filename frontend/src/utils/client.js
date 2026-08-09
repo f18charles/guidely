@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-export const api = axios.create({
+const api = axios.create({
     baseURL: "http://localhost:8000",
     headers: {
         "Content-Type": "application/json",
@@ -10,7 +10,7 @@ export const api = axios.create({
 
 
 // document endpoints
-const documents_upload = async (payload) => {
+export const documents_upload = async (payload) => {
     try {
         const response = await api.post('/documents/upload', payload)
         return response.data
@@ -19,7 +19,7 @@ const documents_upload = async (payload) => {
     }
 }
 
-const documents_fetch = async () => {
+export const documents_fetch = async () => {
     try {
         const response = await api.get('/documents')
         return response.data
@@ -28,7 +28,7 @@ const documents_fetch = async () => {
     }
 }
 
-const document_single_fetch = async (id) => {
+export const document_single_fetch = async (id) => {
     try {
         const response = await api.get(`/documents/${id}/chunks`)
         return response.data
@@ -38,7 +38,7 @@ const document_single_fetch = async (id) => {
 }
 
 
-const document_delete = async (id) => {
+export const document_delete = async (id) => {
     try {
         const response = await api.delete(`/documents/${id}`)
         return response.data
@@ -48,7 +48,7 @@ const document_delete = async (id) => {
 }
 
 // search endpoint
-const search = async (payload) => {
+export const search = async (payload) => {
     try {
         const response = await api.post("/search/query", payload)
         return response.data
@@ -56,4 +56,3 @@ const search = async (payload) => {
         console.error("search could not be completed", error.message)
     }
 }
-

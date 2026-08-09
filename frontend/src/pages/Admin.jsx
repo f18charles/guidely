@@ -6,6 +6,7 @@ import DocumentList from "../components/Admin/DocumentList"
 import ReindexPanel from "../components/Admin/ReindexPanel"
 import StatusBanner from "../components/Admin/StatusBanner"
 import DocumentEditor from "../components/Admin/DocumentEditor"
+import { documents_fetch, documents_upload } from "../utils/client"
 
 // documents { id, name, status, chunks, updated_at},
 
@@ -16,12 +17,9 @@ const Admin = () => {
 
     useEffect(()=>{
         async function fetchDocs(){
-            const res = await fetch("http://localhost:8000/documents")
-            if (res.ok){
-                const docs = await res.json()
-                setDocuments(docs)
-                console.log(docs)
-            }
+            const docs = await documents_fetch()
+            console.log(docs)
+            setDocuments(docs)
         }
         fetchDocs()
     }, [])
@@ -29,12 +27,13 @@ const Admin = () => {
     useEffect(()=>{
     },[document])
 
-    const editingDoc = documents.find((d) => d.id === editingDocId) || null;
+    const editingDoc = documents?.find((d) => d.id === editingDocId) || null;
 
     
 
     const handleUpload = async (payload) => {
-
+        const state = await documents_upload(payload)
+        setStatus({type:"success", message: state})
     }
 
     const handleDelete = useCallback((id) => {
