@@ -8,22 +8,52 @@ export const api = axios.create({
     timeout: 10000
 })
 
+
+// document endpoints
+const documents_upload = async (payload) => {
+    try {
+        const response = await api.post('/documents/upload', payload)
+        return response.data
+    } catch (error) {
+        console.error("request failed", error.message)
+    }
+}
+
 const documents_fetch = async () => {
     try {
         const response = await api.get('/documents')
-        console.log(response.data)
+        return response.data
     } catch (error) {
         console.error("request failed", error.message)
     }
 }
 
-const document_fetch = async (id) => {
+const document_single_fetch = async (id) => {
     try {
-        const response = await api.get(`documents/${id}/chunks`)
-        console.log(response.data)
+        const response = await api.get(`/documents/${id}/chunks`)
+        return response.data
     } catch (error) {
         console.error("request failed", error.message)
     }
 }
 
-document_fetch("3263daf7981a8a2e989e83b36f693a0eff71e8de")
+
+const document_delete = async (id) => {
+    try {
+        const response = await api.delete(`/documents/${id}`)
+        return response.data
+    } catch (error) {
+        console.error("deletion failed", error.message)
+    }
+}
+
+// search endpoint
+const search = async (payload) => {
+    try {
+        const response = await api.post("/search/query", payload)
+        return response.data
+    } catch (error) {
+        console.error("search could not be completed", error.message)
+    }
+}
+
