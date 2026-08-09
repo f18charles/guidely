@@ -26,6 +26,15 @@ const DocumentList = ({ documents, onDelete, onEdit }) => {
         )
     }
 
+    function format_date(date = new Date(), separator = '-') {
+        date = new Date(date)
+        const day = String(date.getDate()).padStart(2, '0');
+        const month = String(date.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
+        const year = date.getFullYear();
+
+        return `${day}${separator}${month}${separator}${year}`;
+    }
+
     return (
         <div className="bg-white border border-orange-200 rounded-2xl overflow-hidden">
             <div className="px-5 py-3 border-b border-orange-100 bg-orange-50">
@@ -38,9 +47,9 @@ const DocumentList = ({ documents, onDelete, onEdit }) => {
                 {documents.map((doc) => (
                     <li key={doc.id} className="flex items-center justify-between px-5 py-3 hover:bg-orange-50/60 transition-colors">
                         <div className="min-w-0">
-                            <p className="text-sm font-medium text-orange-950 truncate">{doc.name}</p>
+                            <p className="text-sm font-medium text-orange-950 truncate">{doc.doc_name}</p>
                             <p className="text-xs text-orange-700/60 mt-0.5">
-                                {doc.chunks} chunks · updated {doc.updatedAt}
+                                {doc.chunks} chunks · updated {format_date(doc.updated_at, "-")}
                             </p>
                         </div>
 
@@ -51,7 +60,7 @@ const DocumentList = ({ documents, onDelete, onEdit }) => {
                                 type="button"
                                 onClick={() => onEdit?.(doc.id)}
                                 className="text-orange-600 hover:text-orange-800 transition-colors"
-                                aria-label={`Edit ${doc.name}`}
+                                aria-label={`Edit ${doc.doc_name}`}
                             >
                                 <MdEdit className="text-lg" />
                             </button>
@@ -60,7 +69,7 @@ const DocumentList = ({ documents, onDelete, onEdit }) => {
                                 type="button"
                                 onClick={() => onDelete?.(doc.id)}
                                 className="text-orange-500 hover:text-red-600 transition-colors"
-                                aria-label={`Delete ${doc.name}`}
+                                aria-label={`Delete ${doc.doc_name}`}
                             >
                                 <MdDeleteOutline className="text-lg" />
                             </button>

@@ -1,39 +1,57 @@
 // pages/Admin.jsx
-import { useState, useCallback } from "react"
+import { useState, useCallback, useEffect } from "react"
 import Header from "../components/layout/Header"
 import DocumentUploader from "../components/Admin/DocumentUploader"
 import DocumentList from "../components/Admin/DocumentList"
 import ReindexPanel from "../components/Admin/ReindexPanel"
 import StatusBanner from "../components/Admin/StatusBanner"
 import DocumentEditor from "../components/Admin/DocumentEditor"
+import { documents_fetch, documents_upload, document_delete } from "../utils/client"
+
+// documents { id, doc_name, status, chunks, updated_at},
 
 const Admin = () => {
-    const [documents, setDocuments] = useState([
-        { id: "1", name: "policy.txt", chunks: 24, status: "indexed", updatedAt: "2025-07-12", content: "Employees are entitled to 20 days of paid leave per year..." },
-        { id: "2", name: "faq.txt", chunks: 12, status: "indexed", updatedAt: "2025-07-10", content: "Q: How do I reset my password?\nA: Go to Settings > Security..." },
-        { id: "3", name: "guide.txt", chunks: 31, status: "pending", updatedAt: "2025-07-14", content: "This guide walks through onboarding steps for new hires..." },
-    ]);
+    const [documents, setDocuments] = useState([]);
     const [status, setStatus] = useState(null); // { type: 'success' | 'error', message: string }
     const [editingDocId, setEditingDocId] = useState(null);
 
-    const editingDoc = documents.find((d) => d.id === editingDocId) || null;
-
-    const handleUpload = useCallback((files) => {
-        const newDocs = files.map((file, i) => ({
-            id: `${Date.now()}-${i}`,
-            name: file.name,
-            chunks: 0,
-            status: "pending",
-            updatedAt: new Date().toISOString().slice(0, 10),
-            content: "", // populated once backend parses the file
-        }));
-        setDocuments((prev) => [...newDocs, ...prev]);
-        setStatus({ type: "success", message: `${files.length} document${files.length > 1 ? "s" : ""} uploaded. Re-index to make them searchable.` });
+    const refreshDocs = useCallback(async () => {
+        try {
+            const docs = await documents_fetch()
+            setDocuments(docs ?? [])
+        } catch (err) {
+            setStatus({ type: "error", message: "Couldn't load documents. Please refresh." });
+        }
     }, []);
 
-    const handleDelete = useCallback((id) => {
-        setDocuments((prev) => prev.filter((doc) => doc.id !== id));
-        setStatus({ type: "success", message: "Document removed." });
+    useEffect(() => {
+        refreshDocs()
+    }, [refreshDocs])
+
+    const editingDoc = documents?.find((d) => d.id === editingDocId) || null;
+
+    const handleUpload = useCallback(async (files) => {
+        try {
+            for (const file of files) {
+                const formData = new FormData();
+                formData.append("file", file);
+                await documents_upload(formData);
+            }
+            await refreshDocs();
+            setStatus({ type: "success", message: "Documents uploaded successfully." });
+        } catch (err) {
+            setStatus({ type: "error", message: "Upload failed. Please try again." });
+        }
+    }, [refreshDocs]);
+
+    const handleDelete = useCallback(async (id) => {
+        try {
+            await document_delete(id);
+            setDocuments((prev) => prev.filter((doc) => doc.id !== id));
+            setStatus({ type: "success", message: "Document removed." });
+        } catch (err) {
+            setStatus({ type: "error", message: "Failed to delete document. Please try again." });
+        }
     }, []);
 
     const handleReindex = useCallback(() => {

@@ -46,6 +46,8 @@ async def upload_document(file: UploadFile = File(...), db: Session = Depends(ge
     row.location = str(path)
     row.updated_at = datetime.now(timezone.utc)
 
+    db.commit()
+
     return Document(
         id=doc_id,
         doc_name=file.filename,
@@ -59,7 +61,7 @@ async def list_documents(db: Session = Depends(get_db)):
     rows = db.query(db_models.Document).all()
     return [
         Document(
-            id=r.id,
+            id=r.doc_id,
             doc_name=r.doc_name,
             status=r.status,
             chunks=r.chunks,
@@ -84,6 +86,6 @@ async def delete_document(doc_id:str, db: Session = Depends(get_db)):
     vector_store.delete(doc_id)
     delete_file(settings.upload_dir / row.doc_name)
 
-    db.delete()
+    db.delete(row)
     db.commit()
     return {"deleted": doc_id}

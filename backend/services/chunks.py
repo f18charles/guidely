@@ -8,7 +8,7 @@ encoding = None
 def get_encoding():
     global encoding
     if encoding is None:
-        encoding = tiktoken.encoding_for_model("cl100k_base")
+        encoding = tiktoken.get_encoding("cl100k_base")
     return encoding
 
 def chunk_text(text: str, chunk_size: Optional[int]=None, overlap: Optional[int]=None) -> List[str]:
