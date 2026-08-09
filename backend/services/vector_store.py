@@ -83,8 +83,8 @@ class VectorStore:
             for record in fetched.vectors.values():
                 results.append({
                     "doc_id": record["metadata"]["doc_id"],
-                    "doc_name":["metadata"]["doc_name"],
-                    "text": ['metadata']["text"],
+                    "doc_name":record["metadata"]["doc_name"],
+                    "text": record['metadata']["text"],
                 })
         return results
     
