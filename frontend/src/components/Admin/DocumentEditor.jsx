@@ -20,7 +20,7 @@ const DocumentEditor = ({ doc, onSave, onReplace, onCancel }) => {
         }
     };
 
-    const canEditInline = doc.name.match(/\.(txt|md)$/i);
+    const canEditInline = doc.doc_name.match(/\.(txt|md)$/i);
 
     return (
         <div className="fixed inset-0 bg-orange-950/30 flex items-center justify-center p-4 z-50 font-sans">
@@ -29,7 +29,7 @@ const DocumentEditor = ({ doc, onSave, onReplace, onCancel }) => {
                 {/* Header */}
                 <div className="flex items-center justify-between px-5 py-4 border-b border-orange-100">
                     <div>
-                        <h2 className="text-sm font-semibold text-orange-900">Edit {doc.name}</h2>
+                        <h2 className="text-sm font-semibold text-orange-900">Edit {doc.doc_name}</h2>
                         <p className="text-xs text-orange-700/60 mt-0.5">
                             {mode === "text"
                                 ? "Only changed sections will be re-embedded."

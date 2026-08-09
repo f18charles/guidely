@@ -6,9 +6,9 @@ import DocumentList from "../components/Admin/DocumentList"
 import ReindexPanel from "../components/Admin/ReindexPanel"
 import StatusBanner from "../components/Admin/StatusBanner"
 import DocumentEditor from "../components/Admin/DocumentEditor"
-import { documents_fetch, documents_upload } from "../utils/client"
+import { document_delete, documents_fetch, documents_upload } from "../utils/client"
 
-// documents { id, name, status, chunks, updated_at},
+// documents { id, doc_name, status, chunks, updated_at},
 
 const Admin = () => {
     const [documents, setDocuments] = useState([]);
@@ -24,22 +24,22 @@ const Admin = () => {
         fetchDocs()
     }, [])
 
-    useEffect(()=>{
-    },[document])
-
     const editingDoc = documents?.find((d) => d.id === editingDocId) || null;
 
-    
-
-    const handleUpload = async (payload) => {
-        const state = await documents_upload(payload)
-        setStatus({type:"success", message: state})
+    const handleUpload = async (files) => {
+        for (const file of files) {
+            const formData = new FormData();
+            formData.append("file", file);
+            await documents_upload(formData);
+        }
+        setStatus({type:"success", message: "Documents uploaded successfully"})
     }
 
-    const handleDelete = useCallback((id) => {
+    const handleDelete = async (id) => {
+        const response = await document_delete(id)
         setDocuments((prev) => prev.filter((doc) => doc.id !== id));
-        setStatus({ type: "success", message: "Document removed." });
-    }, []);
+        setStatus({ type: "success", message: `Document deleted.` });
+    };
 
     const handleReindex = useCallback(() => {
         setDocuments((prev) => prev.map((doc) => ({ ...doc, status: "indexed" })));

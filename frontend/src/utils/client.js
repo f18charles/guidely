@@ -10,12 +10,14 @@ const api = axios.create({
 
 
 // document endpoints
-export const documents_upload = async (payload) => {
+export const documents_upload = async (formData) => {
     try {
-        const response = await api.post('/documents/upload', payload)
+        const response = await api.post('/documents/upload', formData, {
+            headers: {"Content-Type": "multipart/form-data"}
+        })
         return response.data
     } catch (error) {
-        console.error("request failed", error.message)
+        console.error("request failed", "failed to upload")
     }
 }
 
