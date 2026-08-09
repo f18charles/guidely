@@ -27,11 +27,11 @@ async def query(request: m.QueryRequest, db: Session = Depends(get_db)):
 
     sources = [
         m.Source(
-            doc_name=m["doc_name"],
-            snippet=m["text"][:300],
-            score=round(m["score"], 4),
+            doc_name=match["doc_name"],
+            snippet=match["text"][:300],
+            score=round(match["score"], 4),
         )
-        for m in matches
+        for match in matches
     ]
 
     # persist the conversation in database
