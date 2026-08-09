@@ -60,7 +60,7 @@ const DocumentList = ({ documents, onDelete, onEdit }) => {
                                 type="button"
                                 onClick={() => onEdit?.(doc.id)}
                                 className="text-orange-600 hover:text-orange-800 transition-colors"
-                                aria-label={`Edit ${doc.name}`}
+                                aria-label={`Edit ${doc.doc_name}`}
                             >
                                 <MdEdit className="text-lg" />
                             </button>
@@ -69,7 +69,7 @@ const DocumentList = ({ documents, onDelete, onEdit }) => {
                                 type="button"
                                 onClick={() => onDelete?.(doc.id)}
                                 className="text-orange-500 hover:text-red-600 transition-colors"
-                                aria-label={`Delete ${doc.name}`}
+                                aria-label={`Delete ${doc.doc_name}`}
                             >
                                 <MdDeleteOutline className="text-lg" />
                             </button>

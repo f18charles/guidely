@@ -6,7 +6,7 @@ import DocumentList from "../components/Admin/DocumentList"
 import ReindexPanel from "../components/Admin/ReindexPanel"
 import StatusBanner from "../components/Admin/StatusBanner"
 import DocumentEditor from "../components/Admin/DocumentEditor"
-import { document_delete, documents_fetch, documents_upload } from "../utils/client"
+import { documents_fetch, documents_upload, document_delete } from "../utils/client"
 
 // documents { id, doc_name, status, chunks, updated_at},
 
@@ -15,31 +15,44 @@ const Admin = () => {
     const [status, setStatus] = useState(null); // { type: 'success' | 'error', message: string }
     const [editingDocId, setEditingDocId] = useState(null);
 
-    useEffect(()=>{
-        async function fetchDocs(){
+    const refreshDocs = useCallback(async () => {
+        try {
             const docs = await documents_fetch()
-            console.log(docs)
-            setDocuments(docs)
+            setDocuments(docs ?? [])
+        } catch (err) {
+            setStatus({ type: "error", message: "Couldn't load documents. Please refresh." });
         }
-        fetchDocs()
-    }, [])
+    }, []);
+
+    useEffect(() => {
+        refreshDocs()
+    }, [refreshDocs])
 
     const editingDoc = documents?.find((d) => d.id === editingDocId) || null;
 
-    const handleUpload = async (files) => {
-        for (const file of files) {
-            const formData = new FormData();
-            formData.append("file", file);
-            await documents_upload(formData);
+    const handleUpload = useCallback(async (files) => {
+        try {
+            for (const file of files) {
+                const formData = new FormData();
+                formData.append("file", file);
+                await documents_upload(formData);
+            }
+            await refreshDocs();
+            setStatus({ type: "success", message: "Documents uploaded successfully." });
+        } catch (err) {
+            setStatus({ type: "error", message: "Upload failed. Please try again." });
         }
-        setStatus({type:"success", message: "Documents uploaded successfully"})
-    }
+    }, [refreshDocs]);
 
-    const handleDelete = async (id) => {
-        const response = await document_delete(id)
-        setDocuments((prev) => prev.filter((doc) => doc.id !== id));
-        setStatus({ type: "success", message: `Document deleted.` });
-    };
+    const handleDelete = useCallback(async (id) => {
+        try {
+            await document_delete(id);
+            setDocuments((prev) => prev.filter((doc) => doc.id !== id));
+            setStatus({ type: "success", message: "Document removed." });
+        } catch (err) {
+            setStatus({ type: "error", message: "Failed to delete document. Please try again." });
+        }
+    }, []);
 
     const handleReindex = useCallback(() => {
         setDocuments((prev) => prev.map((doc) => ({ ...doc, status: "indexed" })));
