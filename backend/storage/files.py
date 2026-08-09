@@ -15,7 +15,8 @@ async def save_upload(file: UploadFile) -> Path:
     """
     save uploaded file and overwrite if it already exists
     """
-    path = settings.upload_dir / file.filename
+    safe_name = Path(file.filename).name
+    path = settings.upload_dir / safe_name
     async with aiofiles.open(path, "wb") as buffer:
         while chunk := await file.read(1024 * 1024):
             await buffer.write(chunk)

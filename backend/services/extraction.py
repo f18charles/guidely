@@ -18,9 +18,9 @@ def extract_text(path: Path) -> str:
             raw = _extract_pdf(path)
         case ".docx":
             raw = _extract_docx(path)
-        case ".html", ".htm":
+        case ".html" | ".htm":
             raw = _extract_html(path)
-        case ".txt", ".md":
+        case ".txt" | ".md":
             raw = _extract_plain(path)
         case _:
             raise UnsupportedFileType("This file format is not supported. Use .pdf, .docx, .html, .htm, .txt, .md")

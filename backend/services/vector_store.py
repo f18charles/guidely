@@ -46,7 +46,7 @@ class VectorStore:
         #remove every chunk belonging to a document when the document is removed
         ids: List[str] = []
         for batch in self.index.list(prefix=f"{doc_id}#"):
-            ids.extend(batch)
+            ids.extend(item.id for item in batch.vectors)
         if ids:
             self.index.delete(ids=ids)
 
@@ -76,15 +76,16 @@ class VectorStore:
     def id_map(self) -> List[Dict[str, Any]]:
         results = []
         for batch in self.index.list():
-            fetched = self.index.fetch(ids=batch)
-            for record in fetched["vectors"].values():
-                results.append(
-                    {
-                        "doc_id": record["metadata"]["doc_id"],
-                        "doc_name": record["metadata"]["doc_name"],
-                        "text": record["metadata"]["text"],
-                    }
-                )
+            ids = [item.id for item in batch.vectors]
+            if not ids:
+                continue
+            fetched = self.index.fetch(ids=ids)
+            for record in fetched.vectors.values():
+                results.append({
+                    "doc_id": record["metadata"]["doc_id"],
+                    "doc_name":["metadata"]["doc_name"],
+                    "text": ['metadata']["text"],
+                })
         return results
     
 vector_store = VectorStore()
