@@ -37,9 +37,11 @@ const DocumentEditor = ({ doc, onSave, onReplace, onCancel }) => {
                 if (!cancelled) setLoading(false)
             }
         }
+        loadContent()
+        return () => {cancelled = true}
     }, [doc.id])
 
-    const hasTextChanges = content !== (doc.content || "");
+    const hasTextChanges = content !==  originalContent;
 
     const handleSave = () => {
         if (mode === "text" && hasTextChanges) {
