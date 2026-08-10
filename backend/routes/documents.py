@@ -42,7 +42,7 @@ async def upload_document(file: UploadFile = File(...), db: Session = Depends(ge
         id=doc_id,
         doc_name=file.filename,
         status=DocStatus.indexed,
-        chunks=len(chunks),
+        chunks=len(chunk_count),
         updated_at=datetime.now(timezone.utc),
     )
 
