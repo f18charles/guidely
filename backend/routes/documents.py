@@ -10,6 +10,7 @@ from models.record import Document, DocStatus
 from services.chunks import chunk_text
 from services.extraction import UnsupportedFileType, extract_text
 from services.vector_store import vector_store
+from services.reindex import reindex_document
 from storage.files import delete_file, doc_id_for, save_upload
 
 router = APIRouter(prefix="/documents", tags=["documents"])
@@ -23,18 +24,7 @@ async def upload_document(file: UploadFile = File(...), db: Session = Depends(ge
     doc_id = doc_id_for(file.filename)
     path = await save_upload(file)                    # storage/files.py
 
-    try:
-        text = extract_text(path)    
-    except UnsupportedFileType as e:
-        raise HTTPException(400, str(e))
-    
-    if not text.strip():
-        raise HTTPException(422, f"No extractable text found in '{file.filename}'")
-                        
-    chunks = chunk_text(text)              
-
-    vector_store.delete(doc_id)                          # remove old version
-    vector_store.upsert(doc_id, file.filename, chunks)
+    chunk_count = reindex_document(doc_id, file.filename, path)
 
     row = db.get(db_models.Document, doc_id)
     if row is None:
@@ -42,7 +32,7 @@ async def upload_document(file: UploadFile = File(...), db: Session = Depends(ge
         db.add(row)
     row.doc_name = file.filename
     row.status = DocStatus.indexed.value
-    row.chunks = len(chunks)
+    row.chunks = len(chunk_count)
     row.location = str(path)
     row.updated_at = datetime.now(timezone.utc)
 
