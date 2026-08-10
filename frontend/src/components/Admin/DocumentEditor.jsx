@@ -1,12 +1,43 @@
 // components/Admin/DocumentEditor.jsx
-import { useState, useRef } from "react"
+import { useState, useRef, useEffect } from "react"
 import { MdClose, MdUploadFile, MdEdit } from "react-icons/md"
+import { document_content_fetch } from "../../utils/client";
 
 const DocumentEditor = ({ doc, onSave, onReplace, onCancel }) => {
+    const canEditInlineHint = doc.doc_name.match(/\.(txt|md)$/i)
+
     const [mode, setMode] = useState("text"); // "text" | "replace"
     const [content, setContent] = useState(doc.content || "");
     const [replacementFile, setReplacementFile] = useState(null);
+    const [loading, setLoading] = useState(false)
+    const [loadError, setLoadError] = useState(false)
+    const [originalContent, setOriginalContent] = useState("")
+    const [editable, setEditable] = useState(!!canEditInlineHint)
     const inputRef = useRef(null);
+
+    useEffect(() => {
+        let cancelled = false
+
+        const loadContent = async () => {
+            setloading(true)
+            setLoadError(null)
+            try {
+                const data = await document_content_fetch(doc.id)
+                if (cancelled) return
+                setOriginalContent(data.content ?? "")
+                setContent(data.content ?? "")
+                setEditable(data.editable)
+                setMode(data.editable ? "text" : "replace")
+            } catch (err) {
+                if (cancelled) return
+                setLoadError("Couldn't load this document's content.")
+                setEditable(false)
+                setMode("replace")
+            } finally {
+                if (!cancelled) setLoading(false)
+            }
+        }
+    }, [doc.id])
 
     const hasTextChanges = content !== (doc.content || "");
 
@@ -20,27 +51,25 @@ const DocumentEditor = ({ doc, onSave, onReplace, onCancel }) => {
         }
     };
 
-    const canEditInline = doc.doc_name.match(/\.(txt|md)$/i);
+    const canEditInline = editable
 
-    return (
+     return (
         <div className="fixed inset-0 bg-orange-950/30 flex items-center justify-center p-4 z-50 font-sans">
             <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
-
+ 
                 {/* Header */}
                 <div className="flex items-center justify-between px-5 py-4 border-b border-orange-100">
                     <div>
                         <h2 className="text-sm font-semibold text-orange-900">Edit {doc.doc_name}</h2>
                         <p className="text-xs text-orange-700/60 mt-0.5">
-                            {mode === "text"
-                                ? "Only changed sections will be re-embedded."
-                                : "The full document will be re-parsed and re-indexed."}
+                            The document will be re-parsed and re-indexed.
                         </p>
                     </div>
                     <button onClick={onCancel} className="text-orange-500 hover:text-orange-800">
                         <MdClose className="text-xl" />
                     </button>
                 </div>
-
+ 
                 {/* Mode toggle */}
                 <div className="flex gap-1 px-5 pt-3">
                     {canEditInline && (
@@ -64,16 +93,27 @@ const DocumentEditor = ({ doc, onSave, onReplace, onCancel }) => {
                         <MdUploadFile className="text-base" /> Replace file
                     </button>
                 </div>
-
+ 
                 {/* Body */}
                 <div className="flex-1 overflow-y-auto px-5 py-4">
                     {mode === "text" ? (
-                        <textarea
-                            value={content}
-                            onChange={(e) => setContent(e.target.value)}
-                            className="w-full h-72 resize-none rounded-xl border border-orange-200 p-3 text-sm text-orange-950 focus:outline-none focus:ring-2 focus:ring-orange-400"
-                            placeholder="Document text..."
-                        />
+                        loading ? (
+                            <div className="w-full h-72 flex items-center justify-center text-sm text-orange-700/60">
+                                Loading document content...
+                            </div>
+                        ) : (
+                            <>
+                                {loadError && (
+                                    <p className="text-xs text-red-600 mb-2">{loadError}</p>
+                                )}
+                                <textarea
+                                    value={content}
+                                    onChange={(e) => setContent(e.target.value)}
+                                    className="w-full h-72 resize-none rounded-xl border border-orange-200 p-3 text-sm text-orange-950 focus:outline-none focus:ring-2 focus:ring-orange-400"
+                                    placeholder="Document text..."
+                                />
+                            </>
+                        )
                     ) : (
                         <div
                             onClick={() => inputRef.current?.click()}
@@ -92,7 +132,7 @@ const DocumentEditor = ({ doc, onSave, onReplace, onCancel }) => {
                         </div>
                     )}
                 </div>
-
+ 
                 {/* Footer */}
                 <div className="flex justify-end gap-2 px-5 py-4 border-t border-orange-100">
                     <button
@@ -103,7 +143,7 @@ const DocumentEditor = ({ doc, onSave, onReplace, onCancel }) => {
                     </button>
                     <button
                         onClick={handleSave}
-                        disabled={mode === "text" ? !hasTextChanges : !replacementFile}
+                        disabled={loading || (mode === "text" ? !hasTextChanges : !replacementFile)}
                         className="px-4 py-2 rounded-full text-sm font-medium bg-orange-600 text-white hover:bg-orange-700 disabled:bg-orange-300 disabled:cursor-not-allowed transition-colors"
                     >
                         Save & re-index
