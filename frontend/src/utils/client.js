@@ -38,6 +38,16 @@ export const document_single_fetch = async (id) => {
     }
 }
 
+export const document_content_fetch = async (id) => {
+    try {
+        const response = await api.get(`/documents/${id}/content`)
+        return response.data
+    } catch (error) {
+        console.error("request failed", error.message)
+        throw error
+    }
+}
+
 export const document_delete = async (id) => {
     try {
         const response = await api.delete(`/documents/${id}`)
