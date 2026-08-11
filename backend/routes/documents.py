@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 import db_models
 from db import get_db
-from models.record import Document, DocumentContent, DocumentUpdate, DocStatus
+from models.record import Document, DocumentContent, DocumentUpdate, ReindexResult, DocStatus
 from services.extraction import UnsupportedFileType, extract_text
 from services.reindex import reindex_document
 from services.vector_store import vector_store
@@ -65,6 +65,32 @@ async def list_documents(db: Session = Depends(get_db)):
         )
         for r in rows
     ]
+
+@router.post("/reindex", response_model=ReindexResult)
+async def reindex_all(db: Session = Depends(get_db)):
+    rows = db.query(db_models.Document).all()
+    reindexed = 0
+    failed: list[str] = []
+
+    for row in rows:
+        path = Path(row.location)
+        try:
+            if not path.exists():
+                raise FileNotFoundError(f"Source file missing for '{row.doc_name}'")
+            chunk_count = reindex_document(row.doc_id, row.doc_name, path)
+            row.status = DocStatus.indexed.value
+            row.chunks = chunk_count
+            row.updated_at = datetime.now(timezone.utc)
+            reindexed += 1
+        except Exception:
+            # one bad file (missing, corrupted, unsupported) shouldn't
+            # abort the whole batch — mark it and move on
+            row.status = DocStatus.error.value
+            row.updated_at = datetime.now(timezone.utc)
+            failed.append(row.doc_id)
+
+    db.commit()
+    return ReindexResult(reindexed=reindexed, failed=failed)
 
 @router.get("/{doc_id}/chunks")
 async def get_document_chunks(doc_id: str, db: Session = Depends(get_db)):

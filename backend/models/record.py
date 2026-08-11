@@ -20,10 +20,11 @@ class DocumentContent(BaseModel):
     editable: bool
 
 class DocumentUpdate(BaseModel):
-    content: str
-
-class DocumentUpdate(BaseModel):
     content: str = Field(..., min_length=1)
+
+class ReindexResult(BaseModel):
+    reindexed: int
+    failed: List[str]
 
 class Chunks(BaseModel):
     id: str
