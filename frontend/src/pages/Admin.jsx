@@ -6,7 +6,7 @@ import DocumentList from "../components/Admin/DocumentList"
 import ReindexPanel from "../components/Admin/ReindexPanel"
 import StatusBanner from "../components/Admin/StatusBanner"
 import DocumentEditor from "../components/Admin/DocumentEditor"
-import { documents_fetch, documents_upload, document_delete } from "../utils/client"
+import { documents_fetch, documents_upload, document_delete, document_update } from "../utils/client"
 
 // documents { id, doc_name, status, chunks, updated_at},
 
@@ -59,29 +59,17 @@ const Admin = () => {
         setStatus({ type: "success", message: "Re-indexing complete. All documents are up to date." });
     }, []);
 
-    // Inline text edit — backend diffs against previous content and only
-    // re-embeds chunks that actually changed. PATCH /documents/{id}
+    // Inline text edit
     const handleSaveText = useCallback(async (id, newContent) => {
-        setEditingDocId(null);
-        setDocuments((prev) =>
-            prev.map((doc) =>
-                doc.id === id
-                    ? { ...doc, content: newContent, status: "pending", updatedAt: new Date().toISOString().slice(0, 10) }
-                    : doc
-            )
-        );
-
         try {
-            // await fetch(`/api/documents/${id}`, {
-            //     method: "PATCH",
-            //     headers: { "Content-Type": "application/json" },
-            //     body: JSON.stringify({ content: newContent }),
-            // });
-            setStatus({ type: "success", message: "Changes saved. Re-index to update the affected chunks." });
+            await document_update(id, newContent);
+            await refreshDocs();
+            setEditingDocId(null);
+            setStatus({ type: "success", message: "Changes saved and re-indexed." });
         } catch (err) {
             setStatus({ type: "error", message: "Failed to save changes. Please try again." });
         }
-    }, []);
+    }, [refreshDocs]);
 
     // Full file replace — backend deletes old chunks and re-parses everything.
     // POST /documents/{id}/replace (multipart)
