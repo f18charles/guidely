@@ -1,20 +1,18 @@
 from datetime import datetime, timezone
+from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from sqlalchemy.orm import Session
-from pathlib import Path
 
 import db_models
-from config import settings
 from db import get_db
-from models.record import Document, DocStatus, DocumentContent, DocumentUpdate
-from services.chunks import chunk_text
-from services.extraction import extract_text, UnsupportedFileType
-from services.vector_store import vector_store
+from models.record import Document, DocumentContent, DocumentUpdate, DocStatus
+from services.extraction import UnsupportedFileType, extract_text
 from services.reindex import reindex_document
+from services.vector_store import vector_store
 from storage.files import delete_file, doc_id_for, save_upload
 
-EDITABLE_SUFFIXES = {'.txt', ".md"}
+EDITABLE_SUFFIXES = {".txt", ".md"}
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
@@ -27,7 +25,12 @@ async def upload_document(file: UploadFile = File(...), db: Session = Depends(ge
     doc_id = doc_id_for(file.filename)
     path = await save_upload(file)                    # storage/files.py
 
-    chunk_count = reindex_document(doc_id, file.filename, path)
+    try:
+        chunk_count = reindex_document(doc_id, file.filename, path)
+    except UnsupportedFileType as e:
+        raise HTTPException(400, str(e))
+    except ValueError as e:
+        raise HTTPException(422, str(e))
 
     row = db.get(db_models.Document, doc_id)
     if row is None:
@@ -35,7 +38,7 @@ async def upload_document(file: UploadFile = File(...), db: Session = Depends(ge
         db.add(row)
     row.doc_name = file.filename
     row.status = DocStatus.indexed.value
-    row.chunks = len(chunk_count)
+    row.chunks = chunk_count
     row.location = str(path)
     row.updated_at = datetime.now(timezone.utc)
 
@@ -45,8 +48,8 @@ async def upload_document(file: UploadFile = File(...), db: Session = Depends(ge
         id=doc_id,
         doc_name=file.filename,
         status=DocStatus.indexed,
-        chunks=len(chunk_count),
-        updated_at=datetime.now(timezone.utc),
+        chunks=chunk_count,
+        updated_at=row.updated_at,
     )
 
 @router.get("", response_model=list[Document])
@@ -87,7 +90,40 @@ async def get_document_content(doc_id: str, db: Session=Depends(get_db)):
     
     return DocumentContent(
         content=text,
-        editable=path.suffix.lower() in EDITABLE_SUFFIXES
+        editable=path.suffix.lower() in EDITABLE_SUFFIXES,
+    )
+
+@router.patch("/{doc_id}", response_model=Document)
+async def update_document_content(doc_id: str, body: DocumentUpdate, db: Session = Depends(get_db)):
+    row = db.get(db_models.Document, doc_id)
+    if row is None:
+        raise HTTPException(404, "Doc not found")
+
+    path = Path(row.location)
+    if path.suffix.lower() not in EDITABLE_SUFFIXES:
+        raise HTTPException(400, f"Inline edits aren't supported for '{path.suffix}' files")
+
+    path.write_text(body.content, encoding="utf-8")
+
+    try:
+        chunk_count = reindex_document(doc_id, row.doc_name, path)
+    except UnsupportedFileType as e:
+        raise HTTPException(400, str(e))
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+
+    row.status = DocStatus.indexed.value
+    row.chunks = chunk_count
+    row.updated_at = datetime.now(timezone.utc)
+
+    db.commit()
+
+    return Document(
+        id=row.doc_id,
+        doc_name=row.doc_name,
+        status=DocStatus.indexed,
+        chunks=chunk_count,
+        updated_at=row.updated_at,
     )
 
 @router.delete("/{doc_id}")
@@ -97,7 +133,7 @@ async def delete_document(doc_id:str, db: Session = Depends(get_db)):
         raise HTTPException(404, "Doc not found")
     
     vector_store.delete(doc_id)
-    delete_file(settings.upload_dir / row.doc_name)
+    delete_file(Path(row.location))
 
     db.delete(row)
     db.commit()
