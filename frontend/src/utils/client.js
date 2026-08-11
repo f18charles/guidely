@@ -48,6 +48,16 @@ export const document_content_fetch = async (id) => {
     }
 }
 
+export const document_update = async (id, content) => {
+    try {
+        const response = await api.patch(`/documents/${id}`, {content})
+        return response.data
+    } catch (error) {
+        console.error("Update failed", error.message)
+        throw error
+    }
+}
+
 export const document_delete = async (id) => {
     try {
         const response = await api.delete(`/documents/${id}`)

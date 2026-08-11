@@ -20,6 +20,9 @@ class DocumentContent(BaseModel):
     editable: bool
 
 class DocumentUpdate(BaseModel):
+    content: str
+
+class DocumentUpdate(BaseModel):
     content: str = Field(..., min_length=1)
 
 class Chunks(BaseModel):
