@@ -6,7 +6,7 @@ import DocumentList from "../components/Admin/DocumentList"
 import ReindexPanel from "../components/Admin/ReindexPanel"
 import StatusBanner from "../components/Admin/StatusBanner"
 import DocumentEditor from "../components/Admin/DocumentEditor"
-import { documents_fetch, documents_upload, document_delete, document_update, document_replace } from "../utils/client"
+import { documents_fetch, documents_upload, document_delete, document_update, document_replace, reindex_all } from "../utils/client"
 
 // documents { id, doc_name, status, chunks, updated_at},
 
@@ -54,10 +54,22 @@ const Admin = () => {
         }
     }, []);
 
-    const handleReindex = useCallback(() => {
-        setDocuments((prev) => prev.map((doc) => ({ ...doc, status: "indexed" })));
-        setStatus({ type: "success", message: "Re-indexing complete. All documents are up to date." });
-    }, []);
+    const handleReindex = useCallback(async () => {
+        try {
+            const result = await reindex_all();
+            await refreshDocs();
+            if (result.failed.length > 0) {
+                setStatus({
+                    type: "error",
+                    message: `Re-indexed ${result.reindexed} document(s); ${result.failed.length} failed. Check their status in the list.`,
+                });
+            } else {
+                setStatus({ type: "success", message: `Re-indexing complete. ${result.reindexed} document(s) up to date.` });
+            }
+        } catch (err) {
+            setStatus({ type: "error", message: "Re-indexing failed. Please try again." });
+        }
+    }, [refreshDocs]);
 
     // Inline text edit
     const handleSaveText = useCallback(async (id, newContent) => {
