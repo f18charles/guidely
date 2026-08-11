@@ -126,6 +126,47 @@ async def update_document_content(doc_id: str, body: DocumentUpdate, db: Session
         updated_at=row.updated_at,
     )
 
+@router.post("/{doc_id}/replace", response_model=Document)
+async def replace_document(doc_id: str, file: UploadFile = File(...), db: Session = Depends(get_db)):
+    row = db.get(db_models.Document, doc_id)
+    if row is None:
+        raise HTTPException(404, "Doc not found")
+    if not file.filename:
+        raise HTTPException(400, "No file detected")
+
+    conflicting_id = doc_id_for(file.filename)
+    if conflicting_id != doc_id and db.get(db_models.Document, conflicting_id) is not None:
+        raise HTTPException(409, f"A document named '{file.filename}' already exists")
+
+    old_path = Path(row.location)
+    new_path = await save_upload(file)                 # storage/files.py
+
+    try:
+        chunk_count = reindex_document(doc_id, file.filename, new_path)
+    except UnsupportedFileType as e:
+        raise HTTPException(400, str(e))
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+
+    if old_path != new_path:
+        delete_file(old_path)                           # drop the superseded file
+
+    row.doc_name = file.filename
+    row.location = str(new_path)
+    row.status = DocStatus.indexed.value
+    row.chunks = chunk_count
+    row.updated_at = datetime.now(timezone.utc)
+
+    db.commit()
+
+    return Document(
+        id=row.doc_id,
+        doc_name=row.doc_name,
+        status=DocStatus.indexed,
+        chunks=chunk_count,
+        updated_at=row.updated_at,
+    )
+
 @router.delete("/{doc_id}")
 async def delete_document(doc_id:str, db: Session = Depends(get_db)):
     row = db.get(db_models.Document, doc_id)
