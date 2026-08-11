@@ -58,6 +58,20 @@ export const document_update = async (id, content) => {
     }
 }
 
+export const document_replace = async (id, file) => {
+    try {
+        const formData = new FormData();
+        formData.append("file", file);
+        const response = await api.post(`/documents/${id}/replace`, formData, {
+            headers: { "Content-Type": "multipart/form-data" }
+        })
+        return response.data
+    } catch (error) {
+        console.error("replace failed", error.message)
+        throw error
+    }
+}
+
 export const document_delete = async (id) => {
     try {
         const response = await api.delete(`/documents/${id}`)

@@ -6,7 +6,7 @@ import DocumentList from "../components/Admin/DocumentList"
 import ReindexPanel from "../components/Admin/ReindexPanel"
 import StatusBanner from "../components/Admin/StatusBanner"
 import DocumentEditor from "../components/Admin/DocumentEditor"
-import { documents_fetch, documents_upload, document_delete, document_update } from "../utils/client"
+import { documents_fetch, documents_upload, document_delete, document_update, document_replace } from "../utils/client"
 
 // documents { id, doc_name, status, chunks, updated_at},
 
@@ -74,24 +74,18 @@ const Admin = () => {
     // Full file replace — backend deletes old chunks and re-parses everything.
     // POST /documents/{id}/replace (multipart)
     const handleReplaceFile = useCallback(async (id, file) => {
-        setEditingDocId(null);
-        setDocuments((prev) =>
-            prev.map((doc) =>
-                doc.id === id
-                    ? { ...doc, name: file.name, chunks: 0, status: "pending", updatedAt: new Date().toISOString().slice(0, 10) }
-                    : doc
-            )
-        );
-
         try {
-            // const formData = new FormData();
-            // formData.append("file", file);
-            // await fetch(`/api/documents/${id}/replace`, { method: "POST", body: formData });
-            setStatus({ type: "success", message: "Document replaced. Re-index to rebuild its embeddings." });
+            await document_replace(id, file);
+            await refreshDocs();
+            setEditingDocId(null);
+            setStatus({ type: "success", message: "Document replaced and re-indexed." });
         } catch (err) {
-            setStatus({ type: "error", message: "Failed to replace document. Please try again." });
+            const message = err?.response?.status === 409
+                ? `A document named "${file.name}" already exists.`
+                : "Failed to replace document. Please try again.";
+            setStatus({ type: "error", message });
         }
-    }, []);
+    }, [refreshDocs]);
 
     return (
         <div className="font-sans min-h-screen bg-orange-50/40">
