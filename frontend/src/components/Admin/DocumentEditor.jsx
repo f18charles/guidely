@@ -19,7 +19,7 @@ const DocumentEditor = ({ doc, onSave, onReplace, onCancel }) => {
         let cancelled = false
 
         const loadContent = async () => {
-            setloading(true)
+            setLoading(true)
             setLoadError(null)
             try {
                 const data = await document_content_fetch(doc.id)
