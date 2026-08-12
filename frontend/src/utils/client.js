@@ -3,6 +3,9 @@ import axios from 'axios';
 const api = axios.create({
     baseURL: "http://localhost:8000",
     timeout: 10000
+    // No global Content-Type here on purpose: JSON requests get it
+    // automatically from axios, and multipart/form-data (uploads) needs
+    // its own boundary that a fixed default header would clobber.
 })
 
 // document endpoints
@@ -34,6 +37,50 @@ export const document_single_fetch = async (id) => {
         return response.data
     } catch (error) {
         console.error("request failed", error.message)
+        throw error
+    }
+}
+
+export const document_content_fetch = async (id) => {
+    try {
+        const response = await api.get(`/documents/${id}/content`)
+        return response.data
+    } catch (error) {
+        console.error("request failed", error.message)
+        throw error
+    }
+}
+
+export const document_update = async (id, content) => {
+    try {
+        const response = await api.patch(`/documents/${id}`, { content })
+        return response.data
+    } catch (error) {
+        console.error("update failed", error.message)
+        throw error
+    }
+}
+
+export const document_replace = async (id, file) => {
+    try {
+        const formData = new FormData();
+        formData.append("file", file);
+        const response = await api.post(`/documents/${id}/replace`, formData, {
+            headers: { "Content-Type": "multipart/form-data" }
+        })
+        return response.data
+    } catch (error) {
+        console.error("replace failed", error.message)
+        throw error
+    }
+}
+
+export const reindex_all = async () => {
+    try {
+        const response = await api.post('/documents/reindex')
+        return response.data
+    } catch (error) {
+        console.error("reindex failed", error.message)
         throw error
     }
 }

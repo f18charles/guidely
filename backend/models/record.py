@@ -15,6 +15,17 @@ class Document(BaseModel):
     chunks: int
     updated_at: datetime
 
+class DocumentContent(BaseModel):
+    content: str
+    editable: bool
+
+class DocumentUpdate(BaseModel):
+    content: str = Field(..., min_length=1)
+
+class ReindexResult(BaseModel):
+    reindexed: int
+    failed: List[str]
+
 class Chunks(BaseModel):
     id: str
     doc_id: str

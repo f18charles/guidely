@@ -8,10 +8,11 @@ const ReindexPanel = ({ documents, onReindex }) => {
 
     const handleClick = async () => {
         setIsReindexing(true);
-        // Simulated delay — replace with actual POST /documents/reindex call
-        await new Promise((resolve) => setTimeout(resolve, 900));
-        onReindex();
-        setIsReindexing(false);
+        try {
+            await onReindex();
+        } finally {
+            setIsReindexing(false);
+        }
     };
 
     return (
