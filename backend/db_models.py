@@ -18,6 +18,17 @@ class User(Base):
 
     chats: Mapped[list["Chat"]] = relationship(back_populates="user")
 
+class Conversation(Base):
+    __tablename__ = "conversations"
+
+    id: Mapped[str] = mapped_column(Integer, primary_key=True)
+    title: Mapped[str] = mapped_column(String, nullable=False)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", nullable=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+    
+    chats: Mapped[list["Chat"]] = relationship(back_populates="conversation", cascade="all, delete-orphan", order_by="Chat.created_at")
+
 class Chat(Base):
     __tablename__ = "chats"
 
