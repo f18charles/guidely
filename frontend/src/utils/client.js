@@ -105,3 +105,14 @@ export const search = async (payload) => {
         throw error
     }
 }
+
+// conversations
+export const conversations_fetch = async () => {
+    try {
+        const response = await api.get("/conversations")
+        return response.data
+    } catch (error) {
+        console.error("Couldn't find conversations", error.message)
+        throw error
+    }
+}

@@ -1,4 +1,4 @@
-const AnswerScreen = ({messages, isSending}) => {
+const AnswerScreen = ({conversation_id, messages, isSending}) => {
     if (messages.length === 0 && !isSending) {
         return (
             <div className="flex items-center justify-center h-full text-orange-700/50 text-sm px-4 text-center">
