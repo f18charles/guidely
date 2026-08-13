@@ -35,6 +35,7 @@ class Chunks(BaseModel):
 
 # query request and response
 class QueryRequest(BaseModel):
+    conversation_id: str | None = None
     question: str = Field(..., min_length=1)
     top_k: int = 5
 
