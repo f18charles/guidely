@@ -16,9 +16,9 @@ const Home = () => {
     const handleAsk = useCallback(async (questionText) => {
         if (isSending) return
 
-        const userMessage = {id: `local-${Date.now()}`, role: "user", content, questionText}
+        const userMessage = {id: `local-${Date.now()}`, role: "user", content: questionText}
         setMessages((prev) => [...prev, userMessage])
-       isSending(true)
+       setIsSending(true)
 
        try {
         const data = await search({question: questionText, conversationId:conversationId ?? undefined})
