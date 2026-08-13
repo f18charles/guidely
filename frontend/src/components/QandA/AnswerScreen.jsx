@@ -1,4 +1,6 @@
-const AnswerScreen = ({conversation_id, messages, isSending}) => {
+import TypeWriterText from "./TypeWriterText"
+
+const AnswerScreen = ({conversation_id, messages, isSending, onAnswerRevealed}) => {
     if (messages.length === 0 && !isSending) {
         return (
             <div className="flex items-center justify-center h-full text-orange-700/50 text-sm px-4 text-center">
@@ -19,9 +21,21 @@ const AnswerScreen = ({conversation_id, messages, isSending}) => {
                         ? "bg-red-50 border border-red-200 text-red-800 self-start flex-1"
                         :"bg-gray-50 self-start flex-1"
 
+                    const shouldAnimate = !isUser && !chat.isError && chat.justArrived
+
                     return (
                         <div key={chat.id} className={`flex-1 p-2 mt-1 mb-2 max-w-[65%] rounded-xl shadow-sm ${classes}`}>
-                            <p className="whitespace-pre-line">{chat.content}</p>
+                            <p className="whitespace-pre-line">
+                                {shouldAnimate ? (
+                                    <TypeWriterText 
+                                        text={chat.content}
+                                        animate
+                                        onDone={() => onAnswerRevealed?.(chat.id)}
+                                    />
+                                ) : (
+                                    chat.content
+                                )}
+                            </p>
                             {chat.sources?.length > 0 && (
                                 <div className="mt-3 flex flex-wrap gap-1.5">
                                     {chat.sources?.map((source, i) => (
