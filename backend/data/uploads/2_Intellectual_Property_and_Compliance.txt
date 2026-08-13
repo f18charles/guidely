@@ -1,0 +1,111 @@
+MazuriTech
+Intellectual Property & Compliance
+
+PROPRIETARY INFORMATION AND INVENTIONS AGREEMENT (PIIA)
+
+[Note: This is a standard agreement for employees and contractors to protect company IP. This would be a full contract; the following is an outline of its key sections.]
+
+1. Proprietary Information Obligations
+
+- Definition: "Proprietary Information" includes all trade secrets, confidential knowledge, data, and any other proprietary information of MazuriTech.
+- Non-Disclosure: Employee agrees to hold all Proprietary Information in strict confidence and not to disclose it to any third party.
+- Return of Materials: Employee agrees to return all Proprietary Information and documents upon termination of employment.
+
+2. Assignment of Inventions
+
+- Definition: "Inventions" include all discoveries, improvements, software, algorithms, and original works of authorship.
+- Ownership: Employee agrees to assign to MazuriTech all right, title, and interest in and to any Inventions made by the Employee during the term of employment that relate to the business of MazuriTech.
+- Further Assurances: Employee agrees to assist MazuriTech in obtaining and enforcing patents, copyrights, and other rights in the Inventions.
+
+3. Conflicting Agreements
+Employee warrants that he or she is not bound by any agreement that would conflict with this PIIA.
+
+4. Term and Survival
+The obligations of non-disclosure and assignment shall survive the termination of employment.
+
+
+PRIVACY POLICY AND TERMS OF SERVICE
+
+[Note: The search results reference that these documents exist for Maxuratech. The following is a high-level structure for these documents for MazuriTech.]
+
+PRIVACY POLICY
+
+1. Information We Collect
+- Personal Information: Name, email address, billing information, etc.
+- Usage Data: IP address, browser type, pages visited, etc.
+- Cookies: Information collected via cookies and similar technologies.
+
+2. How We Use Your Information
+- To provide and maintain our services.
+- To process transactions and send related information.
+- To communicate with you about updates, offers, and promotions.
+- To improve our services and user experience.
+
+3. Sharing of Information
+We do not sell your personal information. We may share it with:
+- Service providers who assist us in operating our business.
+- Law enforcement when required by law.
+
+4. Data Security
+We implement reasonable security measures to protect your data.
+
+5. Your Rights
+You have the right to access, correct, or delete your personal information.
+
+6. Contact Information
+Email: privacy@mazuritech.com
+
+
+TERMS OF SERVICE (ToS)
+
+1. Acceptance of Terms
+By using the MazuriTech website and services, you agree to be bound by these terms.
+
+2. Description of Service
+MazuriTech provides [software, platform, consulting, etc.].
+
+3. User Accounts
+You are responsible for maintaining the confidentiality of your account credentials.
+
+4. Payments and Fees
+All fees are as stated on the website or invoice. Payments are non-refundable except as stated in our Refund Policy.
+
+5. Intellectual Property
+All content on the site and the software itself is the intellectual property of MazuriTech.
+
+6. Prohibited Uses
+You may not use the service for any unlawful purpose or to infringe on the rights of others.
+
+7. Disclaimer of Warranties
+The service is provided "as is" without warranties of any kind.
+
+8. Limitation of Liability
+MazuriTech shall not be liable for any indirect, incidental, or consequential damages.
+
+
+SOC 2 TYPE II REPORT
+
+[Note: This is a third-party audit report. The following is an example of the content covered in such a report.]
+
+Report on Controls at MazuriTech, Inc.
+Relevant to Security, Availability, Processing Integrity, Confidentiality, and Privacy
+
+Date of Report: [Date]
+Prepared For: Management of MazuriTech, Inc.
+
+1. Introduction
+This report provides a description of the controls at MazuriTech, Inc. that were in place as of [Date] and the testing of their operating effectiveness over the period [Start Date] to [End Date]. The examination was conducted in accordance with AT-C 320, Reporting on an Examination of Controls at a Service Organization Relevant to User Entities' Internal Control Over Financial Reporting.
+
+2. Service Organization's System Description
+MazuriTech provides a [SaaS platform / technology service]. The system includes the infrastructure, software, people, procedures, and data involved in providing the service.
+
+3. Control Criteria
+The controls were tested against the Trust Services Criteria for:
+- Security: The system is protected against unauthorized access, use, or modification.
+- Availability: The system is available for operation and use as committed or agreed.
+- Processing Integrity: System processing is complete, valid, accurate, timely, and authorized.
+- Confidentiality: Information designated as confidential is protected.
+- Privacy: Personal information is collected, used, retained, disclosed, and disposed of in accordance with the entity's privacy notice.
+
+4. Results of Examination
+The independent auditor has issued an opinion that, during the specified period, MazuriTech's controls were suitably designed and operated effectively to meet the Trust Services Criteria.
