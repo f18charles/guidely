@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import AnswerScreen from "../components/QandA/AnswerScreen"
 import QuestionBar from "../components/QandA/QuestionBar"
-import search from "../utils/client"
+import { search } from "../utils/client"
 
 const Home = () => {
     const [messages, setMessages] = useState([])
