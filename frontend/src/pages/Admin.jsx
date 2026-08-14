@@ -101,7 +101,6 @@ const Admin = () => {
 
     return (
         <div className="font-sans min-h-screen bg-orange-50/40">
-            <Header />
             <main className="max-w-4xl mx-auto px-4 py-8 space-y-6">
                 <div>
                     <h1 className="text-2xl font-semibold text-orange-900">Document Admin</h1>
