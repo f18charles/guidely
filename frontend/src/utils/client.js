@@ -112,7 +112,27 @@ export const conversations_fetch = async () => {
         const response = await api.get("/conversations")
         return response.data
     } catch (error) {
-        console.error("Couldn't find conversations", error.message)
+        console.error("Couldn't find conversation", error.message)
+        throw error
+    }
+}
+
+export const conversation_fetch = async (id) => {
+    try {
+        const response = await api.get(`/conversations/${id}`)
+        return response.data
+    } catch (error) {
+        console.error("Couldn't find conversation", error.message)
+        throw error
+    }
+}
+
+export const conversation_delete = async (id) => {
+    try {
+        const response = await api.delete(`/conversations/${id}`)
+        return response.data
+    } catch (error) {
+        console.error("Couldn't delete conversation", error.message)
         throw error
     }
 }
