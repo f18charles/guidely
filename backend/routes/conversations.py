@@ -48,7 +48,9 @@ async def get_conversation(conversation_id: str, db: Session = Depends(get_db)):
             sources = [
                 m.Source(doc_name=s.doc_name, snippet=s.snippet, score=s.score)
                 for s in chat.sources
-            ]
+            ],
+            latency_ms=chat.latency_ms,
+            created_at=chat.created_at
         )
         for chat in chats
     ]
