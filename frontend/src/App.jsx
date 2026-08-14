@@ -12,7 +12,7 @@ function App() {
       <Route path="/" element={<Layout />}>
         <Route index element={<Home />} />
       </Route>
-      <Route path={`conversations/{conversation_id}`} element={<AnswerScreen conversation_id={`conversation_id`}/>} />
+      <Route path={`conversations/:conversation_id`} element={<Home />} />
       <Route path="admin" element={<Admin />} />
     </Routes>
   )
