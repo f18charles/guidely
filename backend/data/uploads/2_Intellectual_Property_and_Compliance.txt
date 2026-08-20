@@ -23,7 +23,6 @@ Employee warrants that he or she is not bound by any agreement that would confli
 4. Term and Survival
 The obligations of non-disclosure and assignment shall survive the termination of employment.
 
-
 PRIVACY POLICY AND TERMS OF SERVICE
 
 [Note: The search results reference that these documents exist for Maxuratech. The following is a high-level structure for these documents for MazuriTech.]
@@ -55,7 +54,6 @@ You have the right to access, correct, or delete your personal information.
 6. Contact Information
 Email: privacy@mazuritech.com
 
-
 TERMS OF SERVICE (ToS)
 
 1. Acceptance of Terms
@@ -81,7 +79,6 @@ The service is provided "as is" without warranties of any kind.
 
 8. Limitation of Liability
 MazuriTech shall not be liable for any indirect, incidental, or consequential damages.
-
 
 SOC 2 TYPE II REPORT
 
@@ -109,3 +106,6 @@ The controls were tested against the Trust Services Criteria for:
 
 4. Results of Examination
 The independent auditor has issued an opinion that, during the specified period, MazuriTech's controls were suitably designed and operated effectively to meet the Trust Services Criteria.
+
+5. Transfer of IP rights
+If an employee has created a product and can be proven that it was created outside company time. The employee has the right to maintain ownership unless the company licences or outright buys the product. 
