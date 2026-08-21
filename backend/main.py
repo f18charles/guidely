@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from routes import documents, search
+from routes import documents, search, conversations
 from services.vector_store import vector_store
 from db import init_db
 
@@ -17,6 +17,7 @@ app.add_middleware(
 
 app.include_router(documents.router)
 app.include_router(search.router)
+app.include_router(conversations.router)
 
 @app.get("/health")
 async def health():

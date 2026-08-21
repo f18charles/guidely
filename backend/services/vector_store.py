@@ -63,7 +63,7 @@ class VectorStore:
                 "doc_id": hit["fields"]["doc_id"],
                 "doc_name": hit["fields"]["doc_name"],
                 "text": hit["fields"]["text"],
-                "score": hit["_score"],
+                "score": hit["score"],
             }
             for hit in response["result"]["hits"]
         ]

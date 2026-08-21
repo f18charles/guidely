@@ -18,6 +18,18 @@ async def query(request: m.QueryRequest, db: Session = Depends(get_db)):
     if stats.get("total_vector_count", 0) == 0:
         raise HTTPException(404, "No documents have been indexed yet")
 
+    # resolve the conversation this turn belongs to, or start a new one
+    if request.conversation_id:
+        conversation = db.get(db_models.Conversation, request.conversation_id)
+        if conversation is None:
+            raise HTTPException(404, "Conversation not found")
+    else:
+        conversation = db_models.Conversation(
+            id=str(uuid4()),
+            title=request.question[:60],
+        )
+        db.add(conversation)
+
     start = time.perf_counter()
 
     matches = vs.search(request.question, top_k=request.top_k)
@@ -34,18 +46,16 @@ async def query(request: m.QueryRequest, db: Session = Depends(get_db)):
         for match in matches
     ]
 
-    # persist the conversation in database
-    conversation_id = str(uuid4())
-
+    # persist the the conversation in database
     question_row = db_models.Chat(
-        conversation_id = conversation_id,
+        conversation_id = conversation.id,
         type="question",
         content=request.question,
     )
     db.add(question_row)
 
     answer_row = db_models.Chat(
-        conversation_id = conversation_id,
+        conversation_id = conversation.id,
         type = "answer",
         content = answer,
         latency_ms = latency_ms,
@@ -64,10 +74,12 @@ async def query(request: m.QueryRequest, db: Session = Depends(get_db)):
             )
         )
 
+    conversation.updated_at = db_models.utcnow()
     db.commit()
 
     return m.QueryResponse(
         query_id=str(uuid4()),
+        conversation_id=conversation.id,
         answer=answer,
         sources=sources,
         latency_ms=latency_ms,

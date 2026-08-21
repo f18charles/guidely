@@ -35,6 +35,7 @@ class Chunks(BaseModel):
 
 # query request and response
 class QueryRequest(BaseModel):
+    conversation_id: str | None = None
     question: str = Field(..., min_length=1)
     top_k: int = 5
 
@@ -49,6 +50,26 @@ class QueryResponse(BaseModel):
     sources: List[Source]
     latency_ms: int
 
+# conversations
+class ChatMessage(BaseModel):
+    id: int
+    type: str  # "question" | "answer"
+    content: str
+    sources: List[Source] = []
+    latency_ms: Optional[int] = None
+    created_at: datetime
+ 
+class ConversationSummary(BaseModel):
+    id: str
+    title: str
+    updated_at: datetime
+    message_count: int
+ 
+class ConversationDetail(BaseModel):
+    id: str
+    title: str
+    created_at: datetime
+    messages: List[ChatMessage]
 
 # error response
 class ErrorResponse(BaseModel):
