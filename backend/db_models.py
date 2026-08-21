@@ -64,4 +64,7 @@ class Document(Base):
     status: Mapped[str] = mapped_column(String, nullable=False, default="pending")
     chunks: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     location: Mapped[str] = mapped_column(String, nullable=False)
+    # SHA-256 of the extracted text -- used by the embedding cache to skip
+    # re-embedding when a document's content hasn't changed since last indexing.
+    content_hash: Mapped[str | None] = mapped_column(String, nullable=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
