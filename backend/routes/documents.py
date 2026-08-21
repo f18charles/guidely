@@ -25,20 +25,23 @@ async def upload_document(file: UploadFile = File(...), db: Session = Depends(ge
     doc_id = doc_id_for(file.filename)
     path = await save_upload(file)                    # storage/files.py
 
+    row = db.get(db_models.Document, doc_id)
+    stored_hash = row.content_hash if row else None
+
     try:
-        chunk_count = reindex_document(doc_id, file.filename, path)
+        result = reindex_document(doc_id, file.filename, path, stored_hash=stored_hash)
     except UnsupportedFileType as e:
         raise HTTPException(400, str(e))
     except ValueError as e:
         raise HTTPException(422, str(e))
 
-    row = db.get(db_models.Document, doc_id)
     if row is None:
-        row = db_models.Document(doc_id = doc_id)
+        row = db_models.Document(doc_id=doc_id)
         db.add(row)
     row.doc_name = file.filename
     row.status = DocStatus.indexed.value
-    row.chunks = chunk_count
+    row.chunks = result.chunks
+    row.content_hash = result.content_hash
     row.location = str(path)
     row.updated_at = datetime.now(timezone.utc)
 
@@ -48,7 +51,7 @@ async def upload_document(file: UploadFile = File(...), db: Session = Depends(ge
         id=doc_id,
         doc_name=file.filename,
         status=DocStatus.indexed,
-        chunks=chunk_count,
+        chunks=result.chunks,
         updated_at=row.updated_at,
     )
 
@@ -77,9 +80,10 @@ async def reindex_all(db: Session = Depends(get_db)):
         try:
             if not path.exists():
                 raise FileNotFoundError(f"Source file missing for '{row.doc_name}'")
-            chunk_count = reindex_document(row.doc_id, row.doc_name, path)
+            result = reindex_document(row.doc_id, row.doc_name, path, stored_hash=row.content_hash)
             row.status = DocStatus.indexed.value
-            row.chunks = chunk_count
+            row.chunks = result.chunks
+            row.content_hash = result.content_hash
             row.updated_at = datetime.now(timezone.utc)
             reindexed += 1
         except Exception:
@@ -132,14 +136,15 @@ async def update_document_content(doc_id: str, body: DocumentUpdate, db: Session
     path.write_text(body.content, encoding="utf-8")
 
     try:
-        chunk_count = reindex_document(doc_id, row.doc_name, path)
+        result = reindex_document(doc_id, row.doc_name, path, stored_hash=row.content_hash)
     except UnsupportedFileType as e:
         raise HTTPException(400, str(e))
     except ValueError as e:
         raise HTTPException(422, str(e))
 
     row.status = DocStatus.indexed.value
-    row.chunks = chunk_count
+    row.chunks = result.chunks
+    row.content_hash = result.content_hash
     row.updated_at = datetime.now(timezone.utc)
 
     db.commit()
@@ -148,7 +153,7 @@ async def update_document_content(doc_id: str, body: DocumentUpdate, db: Session
         id=row.doc_id,
         doc_name=row.doc_name,
         status=DocStatus.indexed,
-        chunks=chunk_count,
+        chunks=result.chunks,
         updated_at=row.updated_at,
     )
 
@@ -167,8 +172,9 @@ async def replace_document(doc_id: str, file: UploadFile = File(...), db: Sessio
     old_path = Path(row.location)
     new_path = await save_upload(file)                 # storage/files.py
 
+    # A replaced file always gets a fresh hash check against the old stored hash.
     try:
-        chunk_count = reindex_document(doc_id, file.filename, new_path)
+        result = reindex_document(doc_id, file.filename, new_path, stored_hash=row.content_hash)
     except UnsupportedFileType as e:
         raise HTTPException(400, str(e))
     except ValueError as e:
@@ -180,7 +186,8 @@ async def replace_document(doc_id: str, file: UploadFile = File(...), db: Sessio
     row.doc_name = file.filename
     row.location = str(new_path)
     row.status = DocStatus.indexed.value
-    row.chunks = chunk_count
+    row.chunks = result.chunks
+    row.content_hash = result.content_hash
     row.updated_at = datetime.now(timezone.utc)
 
     db.commit()
@@ -189,7 +196,7 @@ async def replace_document(doc_id: str, file: UploadFile = File(...), db: Sessio
         id=row.doc_id,
         doc_name=row.doc_name,
         status=DocStatus.indexed,
-        chunks=chunk_count,
+        chunks=result.chunks,
         updated_at=row.updated_at,
     )
 

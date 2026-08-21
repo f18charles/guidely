@@ -7,6 +7,7 @@ from config import settings
 class VectorStore:
     def __init__(self):
         self.pc = Pinecone(api_key=settings.pinecone_api_key)
+        self.namespace = settings.pinecone_namespace
         self._ensure_index()
         self.index = self.pc.index(name=settings.pinecone_index_name)
 
@@ -39,7 +40,7 @@ class VectorStore:
         # Integrated-embedding upserts are capped at 96 records/call.
         for i in range(0, len(records), 96):
             self.index.upsert_records(
-                namespace=settings.pinecone_namespace, records=records[i : i + 96]
+                namespace=self.namespace, records=records[i : i + 96]
             )
         
     def delete(self, doc_id:str):
@@ -52,7 +53,7 @@ class VectorStore:
 
     def search(self, query_text: List[float], top_k: int = 5) -> List[Dict[str, Any]]:
         response = self.index.search(
-        namespace=settings.pinecone_namespace,
+        namespace=self.namespace,
         query={
                 "inputs": {"text": query_text},
                 "top_k": top_k,
@@ -71,6 +72,14 @@ class VectorStore:
     def count(self) -> int:
         stats = self.index.describe_index_stats()
         return stats["total_vector_count"]
+
+    def count_for_doc(self, doc_id: str) -> int:
+        """Return the number of chunks currently stored for *doc_id*."""
+        count = 0
+        for batch in self.index.list(prefix=f"{doc_id}#", namespace=self.namespace):
+            count += len(batch.vectors)
+        return count
+
     
     @property
     def id_map(self) -> List[Dict[str, Any]]:
