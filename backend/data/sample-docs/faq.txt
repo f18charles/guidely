@@ -1,0 +1,19 @@
+# MazuriTech IT & Engineering Support FAQ
+
+Q1: How do I request access to production databases or cloud infrastructure?
+A1: Production access is governed by the Principle of Least Privilege. Submit an Access Request Ticket on the Jira Service Desk under the "Infrastructure & Cloud Ops" queue. All production access requests require written approval from your Engineering Lead and the Head of Security. Access is granted for a maximum duration of 90 days before requiring quarterly recertification.
+
+Q2: What is the procedure if I suspect a security breach or lose my company laptop?
+A2: Immediately contact the Security Operations Center (SOC) hotline at +1 (800) 555-0199 and post in the private Slack channel `#security-emergency`. Report the serial number, last known location, and whether disk encryption (FileVault / BitLocker) was enabled. The IT team will remotely lock and wipe the device within 15 minutes.
+
+Q3: How do I rotate my corporate credentials and API tokens?
+A3: All corporate passwords must be changed every 90 days and must be managed via 1Password. For service accounts and cloud API keys, follow the automated rotation pipeline in GitHub Actions or contact the DevOps team on `#devops-support`.
+
+Q4: What development hardware is provided to engineers?
+A4: All software engineers receive a 16-inch Apple MacBook Pro (M-series, 32GB RAM, 1TB SSD) or equivalent Dell XPS Developer Edition (Linux/Ubuntu). Hardware refreshes are scheduled every 36 months.
+
+Q5: Can I install personal software or open-source libraries on my work laptop?
+A5: Standard open-source developer tooling (e.g., VS Code, Docker, Node.js, Python, Rust) from verified package repositories is pre-approved. Commercial software or tools requiring root licenses must be vetted by the SecOps team prior to installation.
+
+Q6: How do I set up local VPN access?
+A6: Download the WireGuard client from the MazuriTech internal software catalog. Import the personal configuration file distributed during IT onboarding, and authenticate using your Okta SSO credentials and hardware security key (YubiKey).
