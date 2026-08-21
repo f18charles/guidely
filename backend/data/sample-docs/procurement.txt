@@ -1,0 +1,18 @@
+# MazuriTech Equipment and Software Procurement Guidelines
+
+## 1. Overview
+This policy defines the authorization thresholds and procedural steps required for purchasing hardware, software licenses, SaaS subscriptions, and cloud infrastructure credits at MazuriTech.
+
+## 2. Approval Thresholds
+- Tier 1 (Under $500): Requires Direct Manager approval via email or Jira expense ticket.
+- Tier 2 ($500 – $5,000): Requires Department Head (Director / VP) approval and Finance review.
+- Tier 3 (Over $5,000): Requires VP of Finance or CFO sign-off and mandatory legal review for vendor terms and data protection agreements (DPAs).
+
+## 3. Software & SaaS Subscriptions
+1. Search the internal software catalog to verify that an equivalent tool does not already exist (e.g., Figma vs. Sketch, Datadog vs. New Relic).
+2. Complete the Vendor Security Questionnaire Form 32B.
+3. Submit the purchase requisition via the procurement portal at https://procurement.mazuritech.internal.
+4. Corporate cards must not be used for recurring SaaS subscriptions exceeding $1,000/year without an approved Purchase Order (PO).
+
+## 4. Hardware and Accessories
+All hardware requisitions are fulfilled through authorized corporate vendor accounts (Apple Enterprise / Dell Premier). Custom hardware builds or non-standard peripherals require prior approval from IT Operations.

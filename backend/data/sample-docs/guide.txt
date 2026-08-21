@@ -1,0 +1,17 @@
+# MazuriTech Incident Response & On-Call Runbook
+
+## Severity Levels and Response SLA
+- Severity 1 (Critical / Outage): Customer-facing services completely unavailable or catastrophic data loss.
+  * Response SLA: 15 minutes acknowledgment, 30 minutes active incident commander bridge.
+  * Escalation: VP of Engineering and CTO notified immediately.
+- Severity 2 (Major Degradation): Core workflows degraded for more than 10% of active users.
+  * Response SLA: 30 minutes acknowledgment, mitigation within 2 hours.
+- Severity 3 (Minor Defect / Non-Critical): Internal tools affected or minor bug with functional workaround.
+  * Response SLA: Next business day triage.
+
+## Incident Workflow Steps
+1. Detection & Alerting: Automated alerts trigger PagerDuty notifications to the primary on-call engineer.
+2. Triage & Commander Assignment: Primary on-call engineer declares the incident in Slack (`/incident open`) which provisions a dedicated `#incident-YYYYMMDD-topic` channel and Google Meet war room.
+3. Mitigation: Focus exclusively on restoring service availability before attempting deep root cause analysis (e.g., rolling back recent deployments, scaling replica pods, enabling fallback circuit breakers).
+4. Status Page Communication: Incident Commander posts public updates on status.mazuritech.com every 30 minutes during Sev-1 events.
+5. Post-Mortem & Blameless RCA: A post-mortem document must be drafted within 48 business hours using the standard five-whys template and shared with engineering in the weekly retro.

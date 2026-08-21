@@ -1,0 +1,25 @@
+# MazuriTech Remote Work and Expense Reimbursement Policy
+
+## 1. Remote Work Eligibility and Guidelines
+All full-time and part-time salaried employees at MazuriTech who have completed their initial 90-day onboarding period are eligible for flexible remote work arrangements, subject to departmental approval.
+- Core Working Hours: All team members are expected to be available for synchronous communication on Slack and email during core hours (10:00 AM – 3:00 PM EST).
+- Workspace Requirements: Remote employees must maintain a secure, quiet, and ergonomic dedicated workspace with high-speed internet (minimum 50 Mbps download speed).
+- Security Requirements: Employees working remotely must always connect to the corporate VPN when accessing internal production systems, databases, and customer records. Two-factor authentication (2FA) is mandatory on all accounts.
+
+## 2. Home Office Stipend
+MazuriTech provides a one-time home office equipment stipend of $750 for new full-time hires upon starting.
+- Eligible items include: ergonomic chairs, external monitors, keyboards, mice, desks, and webcams.
+- Receipts must be submitted through the internal expense portal within 45 days of purchase.
+- Equipment purchased with company stipends remains the property of the employee unless explicitly leased by MazuriTech.
+
+## 3. Monthly Internet and Mobile Phone Allowance
+Full-time remote employees receive a monthly recurring reimbursement allowance:
+- High-Speed Internet: Up to $80 per month.
+- Mobile Phone / Data: Up to $50 per month for employees designated as on-call or client-facing.
+- Submissions must be submitted monthly by the 5th business day following the end of the billing cycle.
+
+## 4. Travel and Meal Expenses
+When traveling for company business, client meetings, or annual team retreats:
+- Lodging: Standard hotel rooms up to $220/night in standard tier cities and $320/night in high-cost metro areas (e.g., New York, San Francisco, London).
+- Daily Per Diem: Meals and incidentals are reimbursed up to $75/day ($20 breakfast, $25 lunch, $30 dinner). Alcohol is not eligible for reimbursement unless part of an authorized client entertainment dinner approved in writing by a Director.
+- Flights: Economy class for domestic and short-haul flights under 6 hours. Business class may be approved for international flights exceeding 8 continuous flight hours.
