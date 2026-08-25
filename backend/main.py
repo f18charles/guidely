@@ -5,7 +5,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from routes import documents, search, conversations
+from routes import documents, search, conversations, auth
 from services.vector_store import vector_store
 from services import metrics_log
 from db import init_db, SessionLocal
@@ -24,6 +24,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(auth.router)
 app.include_router(documents.router)
 app.include_router(search.router)
 app.include_router(conversations.router)
