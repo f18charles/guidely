@@ -1,6 +1,6 @@
 import { NavLink } from "react-router-dom"
 import { MdAdd, MdDeleteOutline } from "react-icons/md"
-import { useAuthStore, selectIsAdmin } from "../../store/authStore"
+import { useAuthStore, selectIsAdmin, selectUserID } from "../../store/authStore"
 
 const Sidebar = ({ conversations, onDelete }) => {
     const isAdmin = useAuthStore(selectIsAdmin)
@@ -11,6 +11,9 @@ const Sidebar = ({ conversations, onDelete }) => {
             onDelete?.(item.id)
         }
     }
+    const userID = useAuthStore(selectUserID)
+
+    const filtered_conversations = conversations.filter(item => item.user_id === userID)
 
     return (
         <aside className="flex flex-col h-full min-h-0 w-80 bg-gradient-to-b from-orange-50 to-orange-500/10 shadow-lg">
@@ -24,7 +27,7 @@ const Sidebar = ({ conversations, onDelete }) => {
             </div>
 
             <ul className="flex-1 min-h-0 overflow-y-auto px-4 space-y-1">
-                {conversations.map((item) => (
+                {filtered_conversations.map((item) => (
                     <li key={item.id} className="group relative">
                         <NavLink
                             to={`/conversations/${item.id}`}

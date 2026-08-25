@@ -71,3 +71,4 @@ setUnauthorizedHandler(() => {
 
 export const selectIsAuthenticated = (state) => !!state.token
 export const selectIsAdmin = (state) => state.user?.role === "admin"
+export const selectUserID = (state) => state.user.id
