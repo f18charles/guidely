@@ -99,9 +99,9 @@ class QuestionResult:
     error: str | None
 
 
-def run_question(client: httpx.Client, q: BenchmarkQuestion) -> QuestionResult:
+def run_question(client: httpx.Client, q: BenchmarkQuestion, headers: dict) -> QuestionResult:
     try:
-        resp = client.post("/search/query", json={"question": q.question, "top_k": 3}, timeout=30.0)
+        resp = client.post("/search/query", json={"question": q.question, "top_k": 3}, headers=headers, timeout=30.0)
     except httpx.HTTPError as e:
         return QuestionResult(q.question, q.expected_doc, [], None, False, None, None, f"request failed: {e}")
 
@@ -149,6 +149,8 @@ def percentile(values: list[int], pct: float) -> float:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run the Guidely retrieval benchmark")
     parser.add_argument("--base-url", default="http://localhost:8000")
+    parser.add_argument("--username", default="eval-admin", help="Any registered user works -- search only needs to be logged in, not admin.")
+    parser.add_argument("--password", default="eval-admin-password-1")
     parser.add_argument("--out", default=str(Path(__file__).parent / "results.json"))
     args = parser.parse_args()
 
@@ -161,8 +163,17 @@ def main() -> int:
             print(f"Cannot reach backend at {args.base_url} ({e}). Is uvicorn running?", file=sys.stderr)
             return 1
 
+        resp = client.post("/auth/login", json={"username": args.username, "password": args.password}, timeout=10.0)
+        if resp.status_code != 200:
+            resp = client.post("/auth/register", json={"username": args.username, "password": args.password}, timeout=10.0)
+        if resp.status_code != 200:
+            print(f"Could not authenticate as '{args.username}': HTTP {resp.status_code} {resp.text[:200]}", file=sys.stderr)
+            return 1
+        token = resp.json()["access_token"]
+        headers = {"Authorization": f"Bearer {token}"}
+
         for q in QUESTIONS:
-            results.append(run_question(client, q))
+            results.append(run_question(client, q, headers))
 
         try:
             live_metrics = client.get("/metrics", timeout=10.0).json()
