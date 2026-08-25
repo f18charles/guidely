@@ -8,6 +8,71 @@ const api = axios.create({
     // its own boundary that a fixed default header would clobber.
 })
 
+// --- auth wiring -------------------------------------------------------
+// Kept here (rather than importing the Zustand store directly) to avoid a
+// circular import: the auth store needs `auth_login`/`auth_register` from
+// this file, so this file can't also import the store. Instead, the store
+// calls `setAuthToken`/`setUnauthorizedHandler` to stay in sync.
+
+let authToken = null
+let unauthorizedHandler = null
+
+export const setAuthToken = (token) => {
+    authToken = token
+}
+
+export const setUnauthorizedHandler = (handler) => {
+    unauthorizedHandler = handler
+}
+
+api.interceptors.request.use((config) => {
+    if (authToken) {
+        config.headers.Authorization = `Bearer ${authToken}`
+    }
+    return config
+})
+
+api.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        if (error.response?.status === 401) {
+            unauthorizedHandler?.()
+        }
+        return Promise.reject(error)
+    }
+)
+
+// auth endpoints
+export const auth_register = async (username, password) => {
+    try {
+        const response = await api.post('/auth/register', { username, password })
+        return response.data
+    } catch (error) {
+        console.error("registration failed", error.message)
+        throw error
+    }
+}
+
+export const auth_login = async (username, password) => {
+    try {
+        const response = await api.post('/auth/login', { username, password })
+        return response.data
+    } catch (error) {
+        console.error("login failed", error.message)
+        throw error
+    }
+}
+
+export const auth_me = async () => {
+    try {
+        const response = await api.get('/auth/me')
+        return response.data
+    } catch (error) {
+        console.error("request failed", error.message)
+        throw error
+    }
+}
+
 // document endpoints
 export const documents_upload = async (formData) => {
     try {

@@ -27,6 +27,11 @@ class Settings(BaseSettings):
 
     database_url: str = "sqlite:///./guidely.db"
 
+    # auth
+    jwt_secret_key: str = "dev-secret-change-me"
+    jwt_algorithm: str = "HS256"
+    jwt_expire_minutes: int = 60 * 24  # 24h
+
 
     class Config:
         env_file = "../.env"

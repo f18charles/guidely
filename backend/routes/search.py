@@ -10,11 +10,12 @@ from db import get_db
 from services.answer import LLMUnavailableError, generate_answer
 from services.vector_store import vector_store as vs
 from services import metrics_log
+from deps.auth_deps import get_current_user
 
 router = APIRouter(prefix="/search", tags=["search"])
 
 @router.post("/query", response_model=m.QueryResponse)
-async def query(request: m.QueryRequest, db: Session = Depends(get_db)):
+async def query(request: m.QueryRequest, db: Session = Depends(get_db), user: db_models.User = Depends(get_current_user)):
     try:
         stats = vs.index.describe_index_stats()
     except Exception as e:
@@ -27,12 +28,19 @@ async def query(request: m.QueryRequest, db: Session = Depends(get_db)):
 
     # resolve the conversation this turn belongs to, or start a new one
     if request.conversation_id:
-        conversation = db.get(db_models.Conversation, request.conversation_id)
+        conversation = (
+            db.query(db_models.Conversation).filter(
+                db_models.Conversation.id == request.conversation_id,
+                db_models.Conversation.user_id == user.id,
+            ).first()
+        )
         if conversation is None:
             raise HTTPException(404, "Conversation not found")
     else:
+        print(user.id)
         conversation = db_models.Conversation(
             id=str(uuid4()),
+            user_id=user.id,
             title=request.question[:60],
         )
         db.add(conversation)
@@ -63,6 +71,7 @@ async def query(request: m.QueryRequest, db: Session = Depends(get_db)):
     # persist the the conversation in database
     question_row = db_models.Chat(
         conversation_id = conversation.id,
+        user_id = user.id,
         type="question",
         content=request.question,
     )
@@ -70,6 +79,7 @@ async def query(request: m.QueryRequest, db: Session = Depends(get_db)):
 
     answer_row = db_models.Chat(
         conversation_id = conversation.id,
+        user_id = user.id,
         type = "answer",
         content = answer,
         latency_ms = latency_ms,

@@ -46,6 +46,7 @@ class Source(BaseModel):
 
 class QueryResponse(BaseModel):
     query_id: str
+    conversation_id: str
     answer: str
     sources: List[Source]
     latency_ms: int
@@ -62,6 +63,7 @@ class ChatMessage(BaseModel):
 class ConversationSummary(BaseModel):
     id: str
     title: str
+    user_id: int
     updated_at: datetime
     message_count: int
  
@@ -70,6 +72,25 @@ class ConversationDetail(BaseModel):
     title: str
     created_at: datetime
     messages: List[ChatMessage]
+
+# auth
+class RegisterRequest(BaseModel):
+    username: str = Field(..., min_length=3, max_length=64)
+    password: str = Field(..., min_length=8, max_length=128)
+
+class LoginRequest(BaseModel):
+    username: str = Field(..., min_length=1)
+    password: str = Field(..., min_length=1)
+
+class UserOut(BaseModel):
+    id: int
+    username: str
+    role: str
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UserOut
 
 # error response
 class ErrorResponse(BaseModel):

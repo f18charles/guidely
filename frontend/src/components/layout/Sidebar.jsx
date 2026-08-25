@@ -1,13 +1,19 @@
 import { NavLink } from "react-router-dom"
 import { MdAdd, MdDeleteOutline } from "react-icons/md"
+import { useAuthStore, selectIsAdmin, selectUserID } from "../../store/authStore"
 
 const Sidebar = ({ conversations, onDelete }) => {
+    const isAdmin = useAuthStore(selectIsAdmin)
+
     const handleDelete = (e, item) => {
         e.preventDefault() // don't let this click also trigger the NavLink navigation
         if (window.confirm(`Delete "${item.title}"? This can't be undone.`)) {
             onDelete?.(item.id)
         }
     }
+    const userID = useAuthStore(selectUserID)
+
+    const filtered_conversations = conversations.filter(item => item.user_id === userID)
 
     return (
         <aside className="flex flex-col h-full min-h-0 w-80 bg-gradient-to-b from-orange-50 to-orange-500/10 shadow-lg">
@@ -21,7 +27,7 @@ const Sidebar = ({ conversations, onDelete }) => {
             </div>
 
             <ul className="flex-1 min-h-0 overflow-y-auto px-4 space-y-1">
-                {conversations.map((item) => (
+                {filtered_conversations.map((item) => (
                     <li key={item.id} className="group relative">
                         <NavLink
                             to={`/conversations/${item.id}`}
@@ -58,7 +64,9 @@ const Sidebar = ({ conversations, onDelete }) => {
                 )}
             </ul>
 
-            <NavLink className="mt-auto shrink-0 pt2 bt-1 bg-orange-600/30 text-gray-900 shadow-lg shadow-orange-900/30 border border-orange-600/50 p-2 mx-3 mb-2 rounded-lg text-center" to="/admin">Admin</NavLink>
+            {isAdmin && (
+                <NavLink className="mt-auto shrink-0 pt2 bt-1 bg-orange-600/30 text-gray-900 shadow-lg shadow-orange-900/30 border border-orange-600/50 p-2 mx-3 mb-2 rounded-lg text-center" to="/admin">Admin</NavLink>
+            )}
         </aside>
     )
 }
