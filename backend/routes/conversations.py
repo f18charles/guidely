@@ -14,6 +14,7 @@ async def list_conversations(db: Session = Depends(get_db), _user: db_models.Use
     rows = (
         db.query(db_models.Conversation, func.count(db_models.Chat.id).label("message_count"),)
         .outerjoin(db_models.Chat, db_models.Chat.conversation_id == db_models.Conversation.id)
+        .filter(db_models.Conversation.user_id == _user.id)
         .group_by(db_models.Conversation.id)
         .order_by(db_models.Conversation.updated_at.desc())
         .all()
@@ -22,7 +23,7 @@ async def list_conversations(db: Session = Depends(get_db), _user: db_models.Use
         m.ConversationSummary(
             id = conversation.id,
             title = conversation.title,
-            user_id= _user.id,
+            user_id= conversation.user_id,
             updated_at=conversation.updated_at,
             message_count=message_count,
         )
@@ -31,7 +32,14 @@ async def list_conversations(db: Session = Depends(get_db), _user: db_models.Use
 
 @router.get("/{conversation_id}", response_model=m.ConversationDetail)
 async def get_conversation(conversation_id: str, db: Session = Depends(get_db), _user: db_models.User = Depends(get_current_user)):
-    conversation = db.get(db_models.Conversation, conversation_id)
+    conversation = (
+        db.query(db_models.Conversation)
+        .filter(
+            db_models.Conversation.id == conversation_id,
+            db_models.Conversation.user_id == _user.id,
+        )
+        .first()
+    )
     if conversation is None:
         raise HTTPException(404, "Conversation not found")
     
@@ -66,7 +74,14 @@ async def get_conversation(conversation_id: str, db: Session = Depends(get_db), 
 
 @router.delete("/{conversation_id}")
 async def delete_conversation(conversation_id:str, db: Session = Depends(get_db), _user: db_models.User = Depends(get_current_user)):
-    conversation = db.get(db_models.Conversation, conversation_id)
+    conversation = (
+        db.query(db_models.Conversation)
+        .filter(
+            db_models.Conversation.id == conversation_id,
+            db_models.Conversation.user_id == _user.id,
+        )
+        .first()
+    )
     if conversation is None:
         raise HTTPException(404, "conversation not found")
     
