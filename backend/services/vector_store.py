@@ -96,5 +96,31 @@ class VectorStore:
                     "text": record['metadata']["text"],
                 })
         return results
-    
-vector_store = VectorStore()
+
+
+class _LazyVectorStore:
+    """Defers creating the real Pinecone-backed VectorStore (and the
+    network calls its constructor makes) until it's actually used.
+
+    Without this, `vector_store = VectorStore()` ran at import time, which
+    meant `import services.vector_store` -- and therefore `import main` or
+    `import services.reindex` -- required live Pinecone credentials and
+    network access. That made it impossible to unit-test document
+    extraction/chunking/error-handling (e.g. corrupted-file handling) in
+    isolation. Every attribute access is transparently forwarded to a
+    real VectorStore, created on first use.
+    """
+
+    def __init__(self):
+        self._impl: "VectorStore | None" = None
+
+    def _get(self) -> "VectorStore":
+        if self._impl is None:
+            self._impl = VectorStore()
+        return self._impl
+
+    def __getattr__(self, name):
+        return getattr(self._get(), name)
+
+
+vector_store = _LazyVectorStore()

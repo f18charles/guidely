@@ -1,13 +1,11 @@
 import hashlib
-import logging
 from dataclasses import dataclass
 from pathlib import Path
 
 from services.extraction import UnsupportedFileType, extract_text
 from services.chunks import chunk_text
 from services.vector_store import vector_store
-
-logger = logging.getLogger(__name__)
+from services import metrics_log
 
 
 @dataclass
@@ -49,9 +47,22 @@ def reindex_document(
         UnsupportedFileType: propagated from :func:`extract_text`.
         ValueError:           if the file contains no extractable text.
     """
-    text = extract_text(path)      # raises UnsupportedFileType on bad suffix
+    try:
+        text = extract_text(path)      # raises UnsupportedFileType on bad suffix
+    except UnsupportedFileType as e:
+        metrics_log.log_error("unsupported_file_type", detail=str(e), doc_id=doc_id)
+        raise
+    except Exception as e:
+        # pypdf / python-docx raise a variety of format-specific exceptions
+        # (PdfReadError, PackageNotFoundError, etc.) when a file is
+        # truncated or otherwise corrupted. Normalize all of these into a
+        # single, clearly-labeled failure so the API layer can return a
+        # clean 422 instead of leaking a library-specific stack trace.
+        metrics_log.log_error("corrupted_file", detail=str(e), doc_id=doc_id)
+        raise ValueError(f"'{doc_name}' could not be read — the file appears to be corrupted") from e
 
     if not text.strip():
+        metrics_log.log_error("empty_extracted_text", detail=doc_name, doc_id=doc_id)
         raise ValueError(f"No extractable text found in '{doc_name}'")
 
     new_hash = _sha256(text)
@@ -60,10 +71,7 @@ def reindex_document(
         # Content unchanged — retrieve the current chunk count from Pinecone
         # without re-embedding anything.
         current_chunks = vector_store.count_for_doc(doc_id)
-        logger.info(
-            "embedding cache hit  doc_id=%s  chunks=%d  hash=%.8s…",
-            doc_id, current_chunks, new_hash,
-        )
+        metrics_log.log_cache_hit(doc_id, current_chunks)
         return ReindexResult(chunks=current_chunks, content_hash=new_hash, cache_hit=True)
 
     # Content changed (or first index) — generate fresh embeddings.
@@ -71,8 +79,5 @@ def reindex_document(
     vector_store.delete(doc_id)
     vector_store.upsert(doc_id, doc_name, chunks)
 
-    logger.info(
-        "embedding cache miss  doc_id=%s  chunks=%d  hash=%.8s…",
-        doc_id, len(chunks), new_hash,
-    )
+    metrics_log.log_cache_miss(doc_id, len(chunks))
     return ReindexResult(chunks=len(chunks), content_hash=new_hash, cache_hit=False)

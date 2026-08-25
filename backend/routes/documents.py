@@ -10,6 +10,7 @@ from models.record import Document, DocumentContent, DocumentUpdate, ReindexResu
 from services.extraction import UnsupportedFileType, extract_text
 from services.reindex import reindex_document
 from services.vector_store import vector_store
+from services import metrics_log
 from storage.files import delete_file, doc_id_for, save_upload
 
 EDITABLE_SUFFIXES = {".txt", ".md"}
@@ -20,6 +21,7 @@ router = APIRouter(prefix="/documents", tags=["documents"])
 @router.post("/upload", response_model=Document)
 async def upload_document(file: UploadFile = File(...), db: Session = Depends(get_db)):
     if not file.filename:
+        metrics_log.log_error("missing_file", detail="upload had no filename")
         raise HTTPException(400, "No file detected")
     
     doc_id = doc_id_for(file.filename)

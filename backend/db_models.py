@@ -56,6 +56,27 @@ class Source(Base):
     
     chat: Mapped["Chat"] = relationship(back_populates="sources")
 
+class MetricEvent(Base):
+    """A single logged operational event, used to power /metrics.
+
+    event_type is one of: "query", "cache_hit", "cache_miss", "error".
+    - query events carry latency_ms
+    - cache_hit / cache_miss events are written by the reindex pipeline
+    - error events carry error_type (e.g. "unsupported_file_type",
+      "corrupted_file", "llm_failure", "empty_query", "no_results")
+    """
+
+    __tablename__ = "metric_events"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    event_type: Mapped[str] = mapped_column(String, nullable=False, index=True)
+    doc_id: Mapped[str | None] = mapped_column(String, nullable=True)
+    error_type: Mapped[str | None] = mapped_column(String, nullable=True)
+    latency_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    detail: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+
+
 class Document(Base):
     __tablename__ = "documents"
 
