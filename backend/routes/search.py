@@ -7,15 +7,22 @@ from sqlalchemy.orm import Session
 import db_models
 import models.record as m
 from db import get_db
-from services.answer import generate_answer
+from services.answer import LLMUnavailableError, generate_answer
 from services.vector_store import vector_store as vs
+from services import metrics_log
 
 router = APIRouter(prefix="/search", tags=["search"])
 
 @router.post("/query", response_model=m.QueryResponse)
 async def query(request: m.QueryRequest, db: Session = Depends(get_db)):
-    stats = vs.index.describe_index_stats()
+    try:
+        stats = vs.index.describe_index_stats()
+    except Exception as e:
+        metrics_log.log_error("vector_store_unavailable", detail=str(e))
+        raise HTTPException(502, "Search index is temporarily unavailable") from e
+
     if stats.get("total_vector_count", 0) == 0:
+        metrics_log.log_error("no_results_found", detail="index is empty")
         raise HTTPException(404, "No documents have been indexed yet")
 
     # resolve the conversation this turn belongs to, or start a new one
@@ -33,9 +40,16 @@ async def query(request: m.QueryRequest, db: Session = Depends(get_db)):
     start = time.perf_counter()
 
     matches = vs.search(request.question, top_k=request.top_k)
-    answer = await generate_answer(request.question, matches)
+    if not matches:
+        metrics_log.log_error("no_results_found", detail=request.question)
+
+    try:
+        answer = await generate_answer(request.question, matches)
+    except LLMUnavailableError as e:
+        raise HTTPException(502, str(e)) from e
 
     latency_ms = int((time.perf_counter() - start) * 1000)
+    metrics_log.log_query(latency_ms, detail=request.question[:120])
 
     sources = [
         m.Source(

@@ -46,7 +46,6 @@ class Source(BaseModel):
 
 class QueryResponse(BaseModel):
     query_id: str
-    conversation_id: str
     answer: str
     sources: List[Source]
     latency_ms: int
