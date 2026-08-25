@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 import db_models
 from db import get_db
+from deps.auth_deps import get_current_user, require_admin
 from models.record import Document, DocumentContent, DocumentUpdate, ReindexResult, DocStatus
 from services.extraction import UnsupportedFileType, extract_text
 from services.reindex import reindex_document
@@ -19,7 +20,7 @@ router = APIRouter(prefix="/documents", tags=["documents"])
 
 
 @router.post("/upload", response_model=Document)
-async def upload_document(file: UploadFile = File(...), db: Session = Depends(get_db)):
+async def upload_document(file: UploadFile = File(...), db: Session = Depends(get_db), _admin: db_models.User = Depends(require_admin)):
     if not file.filename:
         metrics_log.log_error("missing_file", detail="upload had no filename")
         raise HTTPException(400, "No file detected")
@@ -58,7 +59,7 @@ async def upload_document(file: UploadFile = File(...), db: Session = Depends(ge
     )
 
 @router.get("", response_model=list[Document])
-async def list_documents(db: Session = Depends(get_db)):
+async def list_documents(db: Session = Depends(get_db), _user: db_models.User = Depends(get_current_user)):
     rows = db.query(db_models.Document).all()
     return [
         Document(
@@ -72,7 +73,7 @@ async def list_documents(db: Session = Depends(get_db)):
     ]
 
 @router.post("/reindex", response_model=ReindexResult)
-async def reindex_all(db: Session = Depends(get_db)):
+async def reindex_all(db: Session = Depends(get_db), _admin: db_models.User = Depends(require_admin)):
     rows = db.query(db_models.Document).all()
     reindexed = 0
     failed: list[str] = []
@@ -99,14 +100,14 @@ async def reindex_all(db: Session = Depends(get_db)):
     return ReindexResult(reindexed=reindexed, failed=failed)
 
 @router.get("/{doc_id}/chunks")
-async def get_document_chunks(doc_id: str, db: Session = Depends(get_db)):
+async def get_document_chunks(doc_id: str, db: Session = Depends(get_db), _user: db_models.User = Depends(get_current_user)):
     if db.get(db_models.Document, doc_id) is None:
         raise HTTPException(404, 'Doc not found')
     chunks = [m for m in vector_store.id_map if m["doc_id"] == doc_id]
     return {"doc_id": doc_id, "chunk_count":len(chunks), "chunks":chunks}
 
 @router.get("/{doc_id}/content", response_model=DocumentContent)
-async def get_document_content(doc_id: str, db: Session=Depends(get_db)):
+async def get_document_content(doc_id: str, db: Session=Depends(get_db), _user: db_models.User = Depends(get_current_user)):
     row = db.get(db_models.Document, doc_id)
     if row is None:
         raise HTTPException(404, "Doc not found")
@@ -126,7 +127,7 @@ async def get_document_content(doc_id: str, db: Session=Depends(get_db)):
     )
 
 @router.patch("/{doc_id}", response_model=Document)
-async def update_document_content(doc_id: str, body: DocumentUpdate, db: Session = Depends(get_db)):
+async def update_document_content(doc_id: str, body: DocumentUpdate, db: Session = Depends(get_db), _admin: db_models.User = Depends(require_admin)):
     row = db.get(db_models.Document, doc_id)
     if row is None:
         raise HTTPException(404, "Doc not found")
@@ -160,7 +161,7 @@ async def update_document_content(doc_id: str, body: DocumentUpdate, db: Session
     )
 
 @router.post("/{doc_id}/replace", response_model=Document)
-async def replace_document(doc_id: str, file: UploadFile = File(...), db: Session = Depends(get_db)):
+async def replace_document(doc_id: str, file: UploadFile = File(...), db: Session = Depends(get_db), _admin: db_models.User = Depends(require_admin)):
     row = db.get(db_models.Document, doc_id)
     if row is None:
         raise HTTPException(404, "Doc not found")
@@ -203,7 +204,7 @@ async def replace_document(doc_id: str, file: UploadFile = File(...), db: Sessio
     )
 
 @router.delete("/{doc_id}")
-async def delete_document(doc_id:str, db: Session = Depends(get_db)):
+async def delete_document(doc_id:str, db: Session = Depends(get_db), _admin: db_models.User = Depends(require_admin)):
     row = db.get(db_models.Document, doc_id)
     if row is None:
         raise HTTPException(404, "Doc not found")
