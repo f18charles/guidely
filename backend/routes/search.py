@@ -28,12 +28,19 @@ async def query(request: m.QueryRequest, db: Session = Depends(get_db), user: db
 
     # resolve the conversation this turn belongs to, or start a new one
     if request.conversation_id:
-        conversation = db.get(db_models.Conversation, request.conversation_id)
+        conversation = (
+            db.query(db_models.Conversation).filter(
+                db_models.Conversation.id == request.conversation_id,
+                db_models.Conversation.user_id == user.id,
+            ).first()
+        )
         if conversation is None:
             raise HTTPException(404, "Conversation not found")
     else:
+        print(user.id)
         conversation = db_models.Conversation(
             id=str(uuid4()),
+            user_id=user.id,
             title=request.question[:60],
         )
         db.add(conversation)

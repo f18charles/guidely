@@ -46,6 +46,7 @@ class Source(BaseModel):
 
 class QueryResponse(BaseModel):
     query_id: str
+    conversation_id: str
     answer: str
     sources: List[Source]
     latency_ms: int
@@ -62,6 +63,7 @@ class ChatMessage(BaseModel):
 class ConversationSummary(BaseModel):
     id: str
     title: str
+    user_id: int
     updated_at: datetime
     message_count: int
  

@@ -22,6 +22,7 @@ async def list_conversations(db: Session = Depends(get_db), _user: db_models.Use
         m.ConversationSummary(
             id = conversation.id,
             title = conversation.title,
+            user_id= _user.id,
             updated_at=conversation.updated_at,
             message_count=message_count,
         )
