@@ -29,7 +29,7 @@ $$\text{Upload Documents} \longrightarrow \text{Index / Chunk / Embed} \longrigh
 ## Overview & Key Features
 
 - **Multi-Format Document Ingestion**: Ingest `.pdf`, `.docx`, `.html`, `.htm`, `.txt`, and `.md` files seamlessly.
-- **Smart Token-Based Chunking**: Chunking with configurable token budgets (e.g. 700 tokens) and sliding overlap (100 tokens) using `tiktoken` (`cl100k_base`).
+- **Smart Token-Based Chunking**: Chunking with configurable token budgets (e.g. 500 tokens) and sliding overlap (100 tokens) using `tiktoken` (`cl100k_base`).
 - **Pinecone Vector Database Integration**: Integrated vector embeddings (`llama-text-embed-v2`) and high-performance top-$k$ similarity search.
 - **LLM-Powered Answer Synthesis**: Context-grounded response generation via OpenRouter (`meta-llama/llama-3.1-8b-instruct`) with strict grounding to avoid hallucinations.
 - **Verifiable Source Citations**: Every response highlights source documents, relevance scores, and text snippets.
@@ -62,7 +62,7 @@ $$\text{Upload Documents} \longrightarrow \text{Index / Chunk / Embed} \longrigh
   │   └── SHA-256 Content Hash Generation                       │
   │                                                             │
   │  [Chunking & Cache Layer]                                   │
-  │   ├── TikToken Tokenizer (700 tokens, 100 token overlap)   │
+  │   ├── TikToken Tokenizer (500 tokens, 100 token overlap)   │
   │   └── Skip unchanged documents on re-index (Cache Hit)     │
   │                                                             │
   │  [Vector Store & Embeddings]                                │
@@ -219,7 +219,7 @@ PINECONE_EMBED_MODEL=llama-text-embed-v2
 UPLOAD_DIR=data/uploads
 DATABASE_URL=sqlite:///./guidely.db
 
-# Auth — generate a real secret with: python -c "import secrets; print(secrets.token_hex(32))"
+# Auth — generate a real secret with: python3 -c "import secrets; print(secrets.token_hex(32))"
 JWT_SECRET_KEY=change-me-to-a-random-secret-in-production
 JWT_ALGORITHM=HS256
 JWT_EXPIRE_MINUTES=1440
@@ -365,11 +365,11 @@ uvicorn main:app --reload
 
 # 2. In a second terminal: index the 5 sample docs
 cd backend
-python -m eval.seed_docs
+python3 -m eval.seed_docs
 
 # 3. Run the benchmark — prints per-question results + a summary,
 #    and writes backend/eval/results.json
-python -m eval.benchmark
+python3 -m eval.benchmark
 
 # 4. Cross-check latency/cache/error counts against the live aggregate
 curl http://localhost:8000/metrics
@@ -381,13 +381,13 @@ Both scripts authenticate automatically — they register/log in as an `eval-adm
 
 | Metric Category | Metric | How it's computed | Target | How to verify |
 |---|---|---|---|---|
-| **Retrieval Accuracy** | **Retrieval@3** | `eval/benchmark.py`: for each of the 15 questions, checks whether the expected source document appears in the top-3 retrieved chunks | ≥ 80% | `python -m eval.benchmark` → `retrieval_at_3.pct` |
-| **Citation Quality** | **Answer Reference Coverage** | `eval/benchmark.py`: checks the expected document is among the sources actually returned with the answer | ≥ 90% | `python -m eval.benchmark` → `reference_coverage.pct` |
-| **Snippet Precision** | **Source Highlight Precision** | `eval/benchmark.py`: automated keyword-overlap proxy (does the matched snippet contain the question's key term). **This is a heuristic pre-screen, not a substitute for a human spot-check** — confirm the flagged cases manually before reporting a final number | ≥ 80% | `python -m eval.benchmark` → `source_precision_proxy.pct`, then manually confirm |
+| **Retrieval Accuracy** | **Retrieval@3** | `eval/benchmark.py`: for each of the 15 questions, checks whether the expected source document appears in the top-3 retrieved chunks | ≥ 80% | `python3 -m eval.benchmark` → `retrieval_at_3.pct` |
+| **Citation Quality** | **Answer Reference Coverage** | `eval/benchmark.py`: checks the expected document is among the sources actually returned with the answer | ≥ 90% | `python3 -m eval.benchmark` → `reference_coverage.pct` |
+| **Snippet Precision** | **Source Highlight Precision** | `eval/benchmark.py`: automated keyword-overlap proxy (does the matched snippet contain the question's key term). **This is a heuristic pre-screen, not a substitute for a human spot-check** — confirm the flagged cases manually before reporting a final number | ≥ 80% | `python3 -m eval.benchmark` → `source_precision_proxy.pct`, then manually confirm |
 | **Latency (Warm Cache)** | **Median Query Latency** | `latency_ms` returned by every `/search/query` call, persisted to `metric_events`, aggregated by `services/metrics_log.latency_stats()` | < 3.0 s | `GET /metrics` → `latency.median_ms`, or the benchmark run's own `latency_this_run_ms.median` |
 | **Latency (95th Percentile)** | **p95 Query Latency** | Nearest-rank percentile over all logged query latencies | < 5.0 s | `GET /metrics` → `latency.p95_ms` |
-| **Cache Effectiveness** | **Embedding Cache Hit Rate** | Every call to `reindex_document` logs a `cache_hit` or `cache_miss` event via SHA-256 content-hash comparison; aggregated by `services/metrics_log.cache_stats()` | 100% on unchanged docs | `GET /metrics` → `embedding_cache.hit_rate_pct`; re-run `python -m eval.seed_docs` a second time and confirm no new embeddings are generated (all hits) |
-| **Throughput** | **5-Document Initial Indexing** | Time `eval/seed_docs.py` takes to upload+index all 5 sample files | Error-free | Timing the `python -m eval.seed_docs` command |
+| **Cache Effectiveness** | **Embedding Cache Hit Rate** | Every call to `reindex_document` logs a `cache_hit` or `cache_miss` event via SHA-256 content-hash comparison; aggregated by `services/metrics_log.cache_stats()` | 100% on unchanged docs | `GET /metrics` → `embedding_cache.hit_rate_pct`; re-run `python3 -m eval.seed_docs` a second time and confirm no new embeddings are generated (all hits) |
+| **Throughput** | **5-Document Initial Indexing** | Time `eval/seed_docs.py` takes to upload+index all 5 sample files | Error-free | Timing the `python3 -m eval.seed_docs` command |
 | **Failure Handling** | **Error Resilience** | `tests/test_extraction.py`, `tests/test_reindex_failure_handling.py`, `tests/test_documents_route_failures.py` — corrupted PDF, corrupted DOCX, unsupported file type, empty extracted text, empty query, no documents indexed, and LLM-provider failure (auth/timeout/connection) all return structured 4xx/5xx JSON, never an unhandled 500 | HTTP 4xx/5xx with clear error message | `cd backend && pytest tests/ -v` |
 
 All error responses share one JSON shape: `{"error": "<code>", "message": "<human-readable>", "detail": "<optional>"}`, enforced globally by exception handlers in `main.py` — see [Error & Failure Handling](#error--failure-handling) below.
@@ -412,7 +412,7 @@ Defined in `backend/eval/benchmark.py` (`QUESTIONS`), each paired with its expec
 14. *What is the maximum monthly internet allowance?* → `policy.txt`
 15. *Can corporate cards be used for annual SaaS purchases over $1,000?* → `procurement.txt`
 
-Run `python -m eval.benchmark` to get current pass/fail results for this exact list against whatever's indexed right now — no numbers here are pre-filled, because they'll differ run to run depending on the LLM/embedding model and index state.
+Run `python3 -m eval.benchmark` to get current pass/fail results for this exact list against whatever's indexed right now — no numbers here are pre-filled, because they'll differ run to run depending on the LLM/embedding model and index state.
 
 ---
 
