@@ -1,9 +1,8 @@
 # Guidely — Internal Knowledge Assistant
 
-**Guidely** is a full-stack, enterprise-grade internal knowledge assistant that answers questions in clear plain language and provides verifiable source citations back to internal company documentation.
+**Guidely** is a full-stack, internal knowledge assistant that answers questions in clear plain language and provides verifiable source citations back to internal company documentation.
 
-Built with a **React + Vite** frontend and a **FastAPI** backend, Guidely streamlines organizational knowledge discovery:
-$$\text{Upload Documents} \longrightarrow \text{Index / Chunk / Embed} \longrightarrow \text{Semantic Search} \longrightarrow \text{LLM Synthesis with Citations}$$
+Built with a **React + Vite** frontend and a **FastAPI** backend.
 
 ---
 
@@ -47,32 +46,32 @@ $$\text{Upload Documents} \longrightarrow \text{Index / Chunk / Embed} \longrigh
 
 ```
   ┌─────────────────────────────────────────────────────────────┐
-  │                   React / Vite Frontend                     │
-  │  - Q&A Chat with Typewriter effect & Source Badges          │
-  │  - Sidebar Multi-Conversation Manager                       │
-  │  - Document Admin (Upload, In-place Edit, Reindex)          │
+                      React / Vite Frontend                     
+      - Q&A Chat with Typewriter effect & Source Badges          
+      - Sidebar Multi-Conversation Manager                       
+      - Document Admin (Upload, In-place Edit, Reindex)          
   └──────────────┬───────────────────────────────▲──────────────┘
-                 │ HTTP (Axios)                  │ JSON Responses
+                 │ HTTP                  │ JSON Responses
                  ▼                               │
   ┌─────────────────────────────────────────────────────────────┐
-  │                     FastAPI Backend                         │
-  │                                                             │
-  │  [Ingestion & Extraction]                                   │
-  │   ├── pypdf / python-docx / BeautifulSoup4 / plain text     │
-  │   └── SHA-256 Content Hash Generation                       │
-  │                                                             │
-  │  [Chunking & Cache Layer]                                   │
-  │   ├── TikToken Tokenizer (500 tokens, 100 token overlap)   │
-  │   └── Skip unchanged documents on re-index (Cache Hit)     │
-  │                                                             │
-  │  [Vector Store & Embeddings]                                │
-  │   └── Pinecone Index (Integrated llama-text-embed-v2)       │
-  │                                                             │
-  │  [RAG & LLM Generation]                                     │
-  │   └── OpenRouter API (Llama 3.1 8B Instruct)               │
-  │                                                             │
-  │  [Database & Persistence]                                   │
-  │   └── SQLite (SQLAlchemy ORM): Docs, Conversations, Chats  │
+                         FastAPI Backend                         
+                                                                 
+      [Ingestion & Extraction]                                   
+       ├── pdf / docx / md / plain text     
+       └── SHA-256 Content Hash Generation                       
+                                                                 
+      [Chunking & Cache Layer]                                   
+       ├── TikToken Tokenizer (specified number of tokens, 100 token overlap)   
+       └── Skip unchanged documents on re-index (Cache Hit)     
+                                                                 
+      [Vector Store & Embeddings]                                
+       └── Pinecone Index (Integrated llama-text-embed-v2)       
+                                                                 
+      [RAG & LLM Generation]                                     
+       └── OpenRouter API (Llama 3.1 8B Instruct)               
+                                                                 
+      [Database & Persistence]                                   
+       └── SQLite (SQLAlchemy ORM): Docs, Conversations, Chats  
   └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -82,104 +81,6 @@ $$\text{Upload Documents} \longrightarrow \text{Index / Chunk / Embed} \longrigh
 3. **Prompt Construction**: A strict system prompt bundles the retrieved context chunks with the user question.
 4. **LLM Synthesis**: The OpenRouter model generates a concise answer grounded solely in the retrieved context.
 5. **Persistence & Metrics**: Query, answer, latency, and source metadata are persisted in SQLite; the frontend streams/animates the response with clickable citations.
-
----
-
-## Project Structure
-
-```
-guidely/
-├── backend/
-│   ├── config.py                 # Pydantic BaseSettings (.env configuration)
-│   ├── db.py                     # SQLite connection and session factory
-│   ├── db_models.py              # SQLAlchemy ORM models (Document, Conversation, Chat, Source, User)
-│   ├── main.py                   # FastAPI app entry point, CORS, exception handlers, /health, /metrics
-│   ├── deps/
-│   │   └── auth_deps.py          # get_current_user / require_admin FastAPI dependencies
-│   ├── models/
-│   │   └── record.py             # Pydantic schemas (Request/Response models, incl. auth)
-│   ├── routes/
-│   │   ├── auth.py               # /auth/register, /auth/login, /auth/me
-│   │   ├── documents.py          # Document CRUD, uploads, content updates, re-indexing (admin-gated)
-│   │   ├── search.py             # RAG search query endpoint (auth-gated)
-│   │   └── conversations.py     # Conversation history & management (auth-gated)
-│   ├── services/
-│   │   ├── answer.py             # OpenRouter LLM generation service (typed failure handling)
-│   │   ├── auth.py               # Password hashing (bcrypt) + JWT issuing/verification
-│   │   ├── chunks.py             # Token chunking using tiktoken
-│   │   ├── extraction.py         # Multi-format text extraction (PDF, DOCX, HTML, TXT, MD)
-│   │   ├── reindex.py            # Embedding cache logic & Pinecone upsert coordination
-│   │   ├── vector_store.py       # Pinecone vector store wrapper (lazily initialized)
-│   │   └── metrics_log.py        # Centralized logging: latency, cache hits/misses, failures
-│   ├── storage/
-│   │   └── files.py              # Filesystem storage and sanitization
-│   ├── eval/
-│   │   ├── benchmark.py          # Retrieval@3 / reference coverage / source precision benchmark
-│   │   └── seed_docs.py          # Uploads data/sample-docs/ to a running backend
-│   ├── tests/
-│   │   ├── test_auth.py                        # Registration, login, role bootstrap, /auth/me
-│   │   ├── test_extraction.py                 # Corrupted PDF/DOCX at the extraction layer
-│   │   ├── test_reindex_failure_handling.py    # Corrupted files through the caching pipeline
-│   │   └── test_documents_route_failures.py    # Corrupted files, bad input, and 401/403 via full HTTP routes
-│   └── data/
-│       ├── sample-docs/          # Curated test documents for evaluation
-│       │   ├── policy.txt        # Remote Work & Expense Reimbursement Policy
-│       │   ├── faq.txt           # IT & Engineering Support FAQ
-│       │   ├── guide.txt         # Incident Response & On-Call Runbook
-│       │   ├── compliance.md     # Data Security & Compliance Standards
-│       │   └── procurement.txt   # Equipment & Software Procurement Guidelines
-│       └── uploads/              # Storage directory for ingested user documents
-│
-├── frontend/
-│   ├── index.html                # HTML entry point
-│   ├── package.json              # NPM dependencies and scripts
-│   ├── vite.config.js            # Vite configuration
-│   ├── tailwind.config.js        # Tailwind CSS styling
-│   └── src/
-│       ├── main.jsx              # React DOM render root
-│       ├── App.jsx               # React Router configuration (auth-gated routes)
-│       ├── store/
-│       │   └── authStore.js      # Zustand auth store (token/user, persisted to localStorage)
-│       ├── components/
-│       │   ├── auth/
-│       │   │   └── RouteGuards.jsx   # RequireAuth / RequireAdmin route wrappers
-│       │   ├── Admin/            # Document management UI components
-│       │   │   ├── DocumentEditor.jsx
-│       │   │   ├── DocumentList.jsx
-│       │   │   ├── DocumentUploader.jsx
-│       │   │   ├── ReindexPanel.jsx
-│       │   │   └── StatusBanner.jsx
-│       │   ├── QandA/            # Q&A view components
-│       │   │   ├── AnswerScreen.jsx
-│       │   │   ├── QuestionBar.jsx
-│       │   │   └── TypeWriterText.jsx
-│       │   └── layout/           # Shared UI Layout, Header, Sidebar
-│       │       ├── Header.jsx
-│       │       ├── Layout.jsx
-│       │       └── Sidebar.jsx
-│       ├── pages/
-│       │   ├── Home.jsx          # Main Q&A dashboard
-│       │   ├── Admin.jsx         # Knowledge base admin dashboard (admin-only)
-│       │   └── Login.jsx         # Login / registration page
-│       └── utils/
-│           └── client.js         # Axios API client wrapper (auth interceptors)
-│
-├── .env.example                  # Template for required environment variables
-├── requirements.txt              # Python backend dependencies
-└── README.md                     # Project documentation
-```
-
----
-
-## Dataset & Sample Documents
-
-The repository includes 5 curated sample documents in [`backend/data/sample-docs/`](file:///home/bocal/Documents/fco/guidely/backend/data/sample-docs):
-
-1. **[`policy.txt`](file:///home/bocal/Documents/fco/guidely/backend/data/sample-docs/policy.txt)**: MazuriTech Remote Work, Core Hours (10 AM–3 PM EST), Home Office Stipend ($750), Internet Reimbursement ($80/mo), and Travel Per Diem ($75/day).
-2. **[`faq.txt`](file:///home/bocal/Documents/fco/guidely/backend/data/sample-docs/faq.txt)**: IT Operations FAQ, covering least-privilege production access, emergency security hotline, 90-day password rotation, developer hardware refresh (36 months), and WireGuard VPN setup.
-3. **[`guide.txt`](file:///home/bocal/Documents/fco/guidely/backend/data/sample-docs/guide.txt)**: Incident Management Runbook covering Severity levels (Sev-1 SLA 15 min, Sev-2 SLA 30 min), PagerDuty alerting, Incident Commander roles, and blameless post-mortems within 48h.
-4. **[`compliance.md`](file:///home/bocal/Documents/fco/guidely/backend/data/sample-docs/compliance.md)**: Regulatory compliance policies for SOC 2 Type II, ISO 27001, GDPR, AES-256 encryption at rest, TLS 1.3 in transit, and NIST SP 800-88 sanitization.
-5. **[`procurement.txt`](file:///home/bocal/Documents/fco/guidely/backend/data/sample-docs/procurement.txt)**: Equipment & Software Procurement thresholds (Tier 1 <$500, Tier 2 $500–$5k, Tier 3 >$5k), Form 32B vendor security review, and enterprise hardware purchase guidelines.
 
 ---
 
