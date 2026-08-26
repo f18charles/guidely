@@ -43,10 +43,13 @@ const Login = () => {
     return (
         <div className="min-h-screen w-full flex items-center justify-center bg-gradient-to-b from-orange-50 to-orange-100/60 px-4">
             <div className="w-full max-w-sm">
-                <div className="text-center mb-8">
-                    <span className="text-4xl font-bold bg-gradient-to-b from-orange-900 to-orange-400 bg-clip-text text-transparent">
-                        iKnow
-                    </span>
+                <div className="flex flex-col items-center text-center mb-8">
+                    <div className="flex items-center group border-t-2 border-l-2 p-3 border-orange-700 shadow-sm rounded-4xl w-[36%]">
+                        <span className="text-4xl font-bold bg-gradient-to-b from-orange-900 to-orange-400 bg-clip-text text-transparent">
+                            iKnow
+                        </span>
+                    </div>
+                    
                     <p className="text-sm text-orange-900/60 mt-1">
                         {mode === "login" ? "Sign in to continue" : "Create your account"}
                     </p>

@@ -51,7 +51,7 @@ Built with a **React + Vite** frontend and a **FastAPI** backend.
       - Sidebar Multi-Conversation Manager                       
       - Document Admin (Upload, In-place Edit, Reindex)          
   └──────────────┬───────────────────────────────▲──────────────┘
-                 │ HTTP                  │ JSON Responses
+                 │ HTTP                          │ JSON Responses
                  ▼                               │
   ┌─────────────────────────────────────────────────────────────┐
                          FastAPI Backend                         
