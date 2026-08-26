@@ -1,6 +1,8 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
 const Welcome = () => {
+    const location = useLocation()
+
     return (
         <div className="min-h-screen w-full flex items-center justify-center bg-gradient-to-b from-orange-50 to-orange-100/60 px-6">
             <div className="max-w-4xl text-center">
@@ -32,6 +34,7 @@ const Welcome = () => {
                 <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
                     <Link
                         to="/login"
+                        state={location.state}
                         className="group relative px-8 py-4 bg-gradient-to-r from-orange-600 to-amber-500 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 active:scale-95"
                     >
                         <span className="relative z-10">Get Started</span>
